@@ -26,7 +26,7 @@ function portrait(s){
   // Silhouette and uniform
   let shift=kid?10:elder?3:0
   g.translate(0,shift)
-  if(gender===1){oval(dark,24,27,17,17);oval(black,24,27,16,16)}
+  if(age&&gender===1){oval(dark,24,27,17,17);oval(black,24,27,16,16)}
   if(age===0){
     oval(dark,24,44,15,21);oval(coat,24,44,13,19)
     stripe(white,12,36,4,18);stripe('#193a52',34,37,5,20,-1);stripe(white,34,36,3,20,-1)
@@ -67,6 +67,12 @@ function portrait(s){
   oval(hair,24,12,13,7)
   path(hair,9,15,20,10,35,11,39,15,37,26,31,14,22,21,24,16,13,22,11,27)
   stripe(shine,21,7,4,5,-1);stripe(shine,28,8,2,3);r(shine,13,14,3,1)
+  if(!age){
+    g.beginPath();g.rect(0,0,48,19);g.clip()
+    oval(dark,24,13,17,11);oval(coat,24,13,15,10)
+    r(dark,7,13,35,6);r(white,8,14,33,4);oval(white,24,3,4,3)
+    return '<img class="sprite" alt="" src="'+c.toDataURL()+'">'
+  }
   if(gender===0){path(dark,10,13,8,6,17,9,29,1,29,9);path(hair,12,11,10,8,18,10,27,4,28,11)}
   if(gender===1){oval(dark,34,8,7,7);oval(hair,34,8,6,6);r(shine,32,4,5,2);r(coat,31,12,9,2)}
   if(gender===2)for(const x of [13,20,28,35]){oval(hair,x,12,5,5);r(shine,x-2,9,3,2)}

@@ -108,6 +108,10 @@ dialog{max-height:89svh;max-width:min(95vw,1050px);overscroll-behavior:contain}
 dialog::backdrop{background:#081f28af;backdrop-filter:blur(5px)}
 dialog>.square{float:right;margin-left:8px}
 dialog[open]{animation:enter .16s ease-out}
+.mix{margin:16px 0;padding:12px 18px;border-radius:12px;background:var(--pale)}
+.mix label{display:grid;grid-template-columns:5rem minmax(0,1fr) 3rem;align-items:center;gap:8px;margin-top:5px}
+.mix input{width:100%;height:26px;margin:0;accent-color:var(--sea);cursor:pointer}
+.mix output{text-align:right;font-variant-numeric:tabular-nums}
 body:has(dialog[open]){overflow:hidden}
 article{display:grid;grid-template-columns:6rem 1fr;gap:1rem;padding:1rem 0;border-bottom:1px dashed #cdbb9d}
 article>b{color:var(--sea)}article p{margin:.35rem 0}

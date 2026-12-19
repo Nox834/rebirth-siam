@@ -3,7 +3,8 @@ const header=$('header'), main=$('main'), footer=$('footer'), dialog=$('dialog')
 const get=(key,otherwise)=>{try{return JSON.parse(localStorage.getItem('siam.'+key))??otherwise}catch{return otherwise}}
 const put=(key,data)=>{try{localStorage.setItem('siam.'+key,JSON.stringify(data));return true}catch{return false}}
 let en=get('en',false), sound=get('sound',true), share=get('share',false)
-let screen='menu',popup='',draft,s=get('run',null),lastTime=performance.now(),saveOK=true
+const mix=get('mix',{music:48,effects:65})
+let screen='menu',draft,s=get('run',null),lastTime=performance.now(),saveOK=true
 const t=pair=>String(pair??'').split('|')[en?1:0]??pair
 const safe=text=>String(text).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')
 const num=n=>n.toLocaleString('en-US')
@@ -92,7 +93,8 @@ function create(){
 function birth(){
   const p=s.person
   return '<section class="paper birth">'+heading(t('แรกเกิด|Birth'),safe(p.name))+
-    '<div class="split"><div class="preview">'+portrait(s)+'</div><div class="fields">'+
+    '<div class="split"><div class="preview">'+portrait(s)+'<b>'+t(labels.hp)+' '+s.hp+'/100</b>'+
+    small(t(genders[p.gender]))+'</div><div class="fields">'+
     row(t('ฐานะครอบครัว|Family means'),t(groups[p.tier][0]))+row(t('เงินตั้งต้น|Starting cash'),money(s.cash))+
     row(t('รูปลักษณ์|Appearance'),t(looks[p.look]))+row(t('นิสัย|Traits'),p.traits.map(k=>t(traits[k][0])).join(', '))+
     '<p>'+t('นี่คือจุดเริ่มต้นของชีวิตคุณ เหตุการณ์ต่อไปจะขึ้นกับโอกาสและการตัดสินใจของคุณ|This is where your life begins. Your circumstances and choices shape what follows.')+'</p></div></div>'+
@@ -115,7 +117,8 @@ function situation(){
     const costs=d.cash<0?-(budget(s).available+d.cash):0
     const warning=costs>s.savings?small(t('เงินไม่พอ จะกู้ส่วนขาด |Shortfall loan ')+money(costs-s.savings)):costs>0?small(t('ใช้เงินออม |From savings ')+money(costs)):''
     const payoff=d.repay!==undefined?small(t('เหลือหนี้ |Debt left ')+money(c.amounts[2]-d.repay)):''
-    return '<button class="choice" data-do="choose:'+i+'"><b>'+t(i?'ข|B':'ก|A')+'</b><div>'+t(title)+changes(d)+payoff+warning+'</div></button>'
+    const effects='pay' in d?{...d,pay:d.pay-s.pay}:d
+    return '<button class="choice" data-do="choose:'+i+'"><b>'+t(i?'ข|B':'ก|A')+'</b><div>'+t(title)+changes(effects)+payoff+warning+'</div></button>'
   }).join('')
   return badge(t(scenes[c.scene]))+'<h2>'+t(c.title)+'</h2><p>'+t(c.text)+'</p>'+note+'<div class="options">'+buttons+'</div>'
 }
@@ -145,12 +148,18 @@ function historyView(){
     s.history.slice().reverse().map(h=>'<article><b>'+ageLabel(h.age)+'</b><div><strong>'+t(h.title)+'</strong><p>'+t(h.choice)+' · '+t(h.reason)+'</p>'+changes(h.diff)+'</div></article>').join('')+
     '<article><b>'+t('แรกเกิด|Birth')+'</b>'+t(groups[s.person.tier][0])+' · '+money(groups[s.person.tier][1])+'</article></div>'
 }
+function soundSettings(){
+  const volume=(id,title)=>'<label>'+t(title)+'<input type="range" min="0" max="100" data-volume="'+id+
+    '" value="'+mix[id]+'"><output>'+mix[id]+'%</output></label>'
+  return '<div class="mix"><h3>'+t('ปรับเสียง|Sound settings')+'</h3>'+
+    volume('music','ดนตรี|Music')+volume('effects','เอฟเฟกต์|Effects')+
+    (sound?'':small(t('ปิดเสียงอยู่ เปิดได้ที่ไอคอนลำโพง|Muted. Tap the speaker icon to enable audio.')))+'</div>'
+}
 function modal(id){
-  popup=id
   const content={
     stats:()=>stats(),history:historyView,
     replace:()=>heading(t('เริ่มใหม่|New life'),t('เริ่มชีวิตใหม่แทนรอบเดิมหรือไม่?|Replace your current life?'))+'<p>'+t('ความคืบหน้ารอบนี้จะถูกแทนที่|Your current save will be replaced.')+'</p><div class="actions">'+button('close','ยกเลิก|Cancel')+button('confirm','เริ่มชีวิตใหม่|Start over','gold')+'</div>',
-    help:()=>heading('Re:Birth Siam',t('วิธีเล่น|How to play'))+[
+    help:()=>heading('Re:Birth Siam',t('วิธีเล่น|How to play'))+soundSettings()+[
       'สร้างตัวละครหรือกดสุ่มเพื่อเริ่มทันที ตัวละครจะข้ามปีไปยังเหตุการณ์สำคัญ|Create a character or randomise to begin. Time skips between significant events.',
       'เลือกหนึ่งในสองทาง แล้วอ่านผลก่อนกดไปต่อ ตัวเลขใต้ปุ่มเป็นผลโดยตรงของตัวเลือก เปิดสถานะหรือประวัติเพื่อดูผลสะสมได้|Choose one of two options. Read the outcome before continuing. Buttons show immediate effects. Open Stats or Life path for totals.',
       'งานปรากฏเป็นเหตุการณ์ เลือกสมัครหรือรอได้ รายรับและค่าครองชีพคิดหนึ่งงวดต่อเหตุการณ์วัยทำงาน เงินไม่พอจะถอนเงินออมก่อนแล้วกู้ส่วนขาด|Jobs appear as offers. Apply or wait. One sample budget is settled per work event. A shortfall uses savings first, then informal debt.',
@@ -174,6 +183,7 @@ function save(){
 function draw(){
   document.documentElement.lang=en?'en':'th'
   const phase=screen==='play'?s.phase:screen, inRound=['event','result'].includes(phase)
+  music.soft(phase==='end'||phase==='birth'||(inRound&&s.retired))
   document.body.dataset.screen=phase
   $('#scenery').className=inRound?s.card.scene:phase==='birth'?'clinic':phase==='create'?'home':'town'
   header.innerHTML=(inRound?hud():'<div class="brand"><img alt="" src="art/lotus.svg">'+(phase==='menu'?'':'Re:Birth Siam')+'</div>')+toolbar()
@@ -190,15 +200,21 @@ function begin(p){
 function start(p){
   s=initial(p)
   s.share=share;s.id=crypto.randomUUID?.()||''
-  screen='play';save();records.send(s);draw()
+  screen='play';save();records.send(s);music.cue('start');draw()
+}
+function outcomeSound(){
+  const d=s.history.at(-1).diff
+  if(s.cause||d.hp<=-10||d.joy<=-8||d.trust<=-10)return 'loss'
+  if(d.pay>0||d.hp>3||d.skill>0||d.joy>5)return 'gain'
+  return 'choose'
 }
 function action(id){
   const [kind,key]=id.split(':')
   const i=Number(key)
   track()
   if(id==='sound'){sound=!sound;put('sound',sound)}
-  music.play(sound)
-  if(sound)music.tap(kind==='choose')
+  music.play(sound,mix)
+  if(!['choose','next','confirm','start','random'].includes(kind))music.cue(kind)
   if(['help','privacy','stats','history'].includes(id))return modal(id)
   if(dialog.open)dialog.close()
   switch(kind){
@@ -219,8 +235,16 @@ function action(id){
       return begin(draft)
     }
     case 'resume':if(s)screen='play';break
-    case 'choose':if(s.phase!=='event')return;resolve(s,i);save();if(s.cause)records.send(s,true);break
-    case 'next':if(!['birth','result'].includes(s.phase))return;advance(s);save();break
+    case 'choose':
+      if(s.phase!=='event')return
+      resolve(s,i);save();music.cue(outcomeSound())
+      if(s.cause)records.send(s,true)
+      break
+    case 'next':
+      if(!['birth','result'].includes(s.phase))return
+      advance(s);save()
+      music.cue(s.phase==='end'?'end':s.card.job?'offer':'next')
+      break
   }
   draw()
   if(!['gender','look','tier','trait'].includes(kind))window.scrollTo(0,0)
@@ -231,6 +255,12 @@ document.addEventListener('click',e=>{
   if(btn&&!btn.disabled&&e.detail<2)action(btn.dataset.do)
 })
 document.addEventListener('input',e=>{
+  const volume=e.target.dataset.volume
+  if(volume){
+    mix[volume]=e.target.valueAsNumber
+    e.target.nextElementSibling.textContent=mix[volume]+'%'
+    put('mix',mix);music.play(sound,mix)
+  }
   if(e.target.id==='nickname')draft.name=e.target.value
   if(e.target.id==='share'){share=e.target.checked;put('share',share)}
 })
@@ -239,7 +269,12 @@ document.addEventListener('keydown',e=>{
   if(s.phase==='event'&&['1','2'].includes(e.key))action('choose:'+(Number(e.key)-1))
   if(e.key==='Enter'&&document.activeElement===document.body&&['birth','result'].includes(s.phase))action('next')
 })
-document.addEventListener('visibilitychange',()=>{lastTime=performance.now();if(document.hidden)music.play(false)})
+document.addEventListener('change',e=>{if(e.target.dataset.volume==='effects')music.cue('choose')})
+document.addEventListener('visibilitychange',()=>{
+  lastTime=performance.now()
+  if(document.hidden&&screen==='play')save()
+  if(document.hidden||navigator.userActivation?.hasBeenActive)music.play(sound,mix)
+})
 window.addEventListener('pagehide',()=>{if(screen==='play'){track();save()}})
 draw()
 records.flush()

@@ -52,11 +52,14 @@ function offer(s,r){
   const open=Object.keys(jobs).filter(id=>eligible(s,id)&&jobs[id][1]>s.pay)
   if(!open.length)return
   const job=pick(open.slice(-3),r),[name,pay,req]=jobs[job]
-  const title=name.split('|')
-  return {id:'job',job,req,scene:'office',title:'เปิดรับสมัครงาน|Job opening',
-    text:'มีตำแหน่ง'+title[0]+'ว่าง คุณมีคุณสมบัติครบ ต้องการสมัครไหม?|You qualify for a new position as '+title[1]+'. Would you like to apply?',
+  const title=name.split('|'), own=job==='own'
+  return {id:'job',job,req,scene:own?'shop':'office',
+    title:own?'เปิดกิจการของตัวเอง|Go independent':'เปิดรับสมัครงาน|Job opening',
+    text:own?'งานเสริมเริ่มมีลูกค้าประจำ คุณพร้อมขยับมาทำเต็มตัวแล้วหรือยัง?|Your side business has regular customers. Ready to run it full time?':
+      'มีตำแหน่ง'+title[0]+'ว่าง คุณมีคุณสมบัติครบ ต้องการสมัครไหม?|You qualify for the role of '+title[1]+'. Would you like to apply?',
     options:[
-      ['สมัครตำแหน่งนี้|Apply for the job',{job,pay},'สมัครผ่านแล้ว รายได้ใหม่จะเริ่มในงวดหน้า|Application accepted. Your new pay starts next round.'],
+      [own?'เริ่มทำเต็มตัว|Open the business':'สมัครตำแหน่งนี้|Apply for the job',{job,pay},
+        own?'คุณเริ่มดูแลกิจการเอง รายได้ใหม่เริ่มงวดหน้า|You take charge of the business. Your new income starts next round.':'สมัครผ่านแล้ว รายได้ใหม่จะเริ่มในงวดหน้า|Application accepted. Your new pay starts next round.'],
       ['รอโอกาสอื่น|Wait for another offer',{joy:2},'คุณยังมีเวลาเลือกทางที่เหมาะกับตัวเอง|You have time to look for a better fit.']
     ]}
 }
@@ -76,10 +79,11 @@ function payment(s){
     options:[max?option(max):['รับงานแลกค่าผ่อน|Take a shift to repay',{cash:1000,repay:Math.min(1000,total),hp:-6},'ใช้รายได้จากกะพิเศษชำระหนี้|You put the extra shift’s pay toward debt.'],option(max>1000?1000:0)]}
 }
 function nextEvent(s,r=Math.random){
-  const past=id=>s.history.filter(h=>h.event===id)
+  const past=new Set(s.history.map(h=>h.event))
   const gap=id=>s.history.length-1-s.history.findLastIndex(h=>h.id===id)
   const adult=s.age>=18&&!s.retired
-  const pool=events.filter(e=>s.age>=e.min&&s.age<=e.max&&(!e.when||e.when(s))&&!past(e.id).length)
+  const valid=e=>s.age>=e.min&&s.age<=e.max&&(!e.when||e.when(s))
+  const pool=events.filter(e=>!past.has(e.id)&&valid(e))
   const follow=pool.find(e=>e.follow&&s.flags[e.follow])
   if(follow)return follow
   if(s.debt+s.loan>0&&gap('payment')>=3)return payment(s)
@@ -90,7 +94,7 @@ function nextEvent(s,r=Math.random){
   const family=pool.filter(e=>e.family)
   if(family.length&&gap('family')>=3&&r()<.58)return pick(family,r)
   const weighted=pool.flatMap(e=>Array(e.weight?e.weight(s):1).fill(e))
-  return pick(weighted.length?weighted:events.filter(e=>e.repeat&&gap(e.id)>1&&s.age>=e.min&&s.age<=e.max&&(!e.when||e.when(s))),r)
+  return pick(weighted.length?weighted:events.filter(e=>e.repeat&&gap(e.id)>1&&valid(e)),r)
 }
 function advance(s,r=Math.random){
   if(s.cause){s.phase='end';return}
@@ -104,11 +108,10 @@ function advance(s,r=Math.random){
 function resolve(s,index,r=Math.random){
   if(s.phase!=='event'||(index!==0&&index!==1))return
   const {id,title,options,family}=s.card
-  const [choice,changes,reason]=options[index], before={...s,net:net(s)}
-  const delta=changes
+  const [choice,delta,reason]=options[index], before={...s,net:net(s)}
   const lines=[], post=(text,n)=>{s.cash+=n;lines.push([text,n])}
   const {income,cost}=budget(s)
-  if(income)post(s.retired?'รายรับหลังเกษียณ|Retirement income':'เงินเดือน|Pay',income)
+  if(income)post(s.retired?'รายรับหลังเกษียณ|Retirement income':s.job==='own'?'รายได้กิจการ|Business income':'เงินเดือน|Pay',income)
   if(cost)post('ค่าครองชีพ|Living costs',-cost)
   if(delta.cash)post('จากทางเลือก|Choice',delta.cash)
   for(const k of [...bars,'skill','finance','side','savings','debt','loan','children'])s[k]+=delta[k]||0

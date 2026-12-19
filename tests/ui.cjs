@@ -13,8 +13,11 @@ const url=process.argv[2]||pathToFileURL(path.resolve(__dirname,'../docs/index.h
  async function click(id){await p.locator('[data-do="'+id+'"]:visible').last().click()}
  async function check(name){
   const size=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight])
-  if(size[0]>width+1)console.log('width overflow',width,name,size)
-  if(name&&width>=390&&height>400){console.log(name,width,size);await p.screenshot({path:'../tmp/build/'+width+name+'.png',fullPage:true})}
+  assert(size[0]<=width+1,'width overflow '+width+' '+name)
+  if(name&&width>=390&&height>400){
+    console.log(name,width,size)
+    await p.screenshot({path:'tests/screens/'+width+name+'.png',fullPage:true})
+  }
  }
  await check('home');await click('sound');await click('create')
  await p.locator('#nickname').fill('ภู')

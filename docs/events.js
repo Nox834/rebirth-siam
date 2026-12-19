@@ -5,7 +5,7 @@ function card(id,min,max,scene,title,text,a,b,extra={}){
   events.push({id,min,max,scene,title,text,options:[a,b],...extra})
 }
 const low=s=>s.person.tier<=1, rich=s=>s.person.tier>=3
-const working=s=>!!s.job, follow=flag=>({follow:flag,when:s=>s.flags[flag]})
+const working=s=>!!s.job&&s.job!=='own', follow=flag=>({follow:flag,when:s=>s.flags[flag]})
 const adult=(id,scene,...args)=>card(id,18,66,scene,...args)
 const any=(id,scene,...args)=>card(id,10,110,scene,...args)
 
@@ -148,7 +148,7 @@ any('sleep','home','คืนที่เงียบสงบ|A quiet night','�
  ['เรียนออนไลน์|Take an online class',{skill:1,hp:-3},'ได้ทักษะเพิ่มแต่พักผ่อนน้อยลง|You gain a skill at the cost of sleep.'],{repeat:true})
 any('health','clinic','เริ่มล้มป่วย|Feeling unwell','ช่วงนี้ร่างกายอ่อนเพลีย ต้องจัดเวลาพัก|You feel run down and need to set aside time.',
  ['หยุดพัก|Take a break',{hp:6,joy:3},'ความเหนื่อยค่อย ๆ ลดลง|The fatigue begins to lift.'],
- ['ฝืนทำงานต่อ|Keep going',{hp:-14,cash:600},'มีเงินเหลือเพิ่มแต่ร่างกายทรุดลง|You save money but your health suffers.'],{repeat:true,weight:s=>s.age>55?3:1})
+ ['ฝืนทำงานต่อ|Keep going',{hp:-14,cash:600},'มีเงินเหลือเพิ่มแต่ร่างกายทรุดลง|You save money but your health suffers.'],{repeat:true,when:s=>s.age>=18,weight:s=>s.age>55?3:1})
 any('budget','home','เงินสำรอง|Rainy-day fund','คุณมีเงินเหลือพอแบ่งไว้รับมือเหตุฉุกเฉิน|You can set some cash aside for emergencies.',
  ['ออม 1,000 บาท|Save ฿1,000',{cash:-1000,savings:1000,finance:1},'เงินสดลดลงเท่ากับยอดออมที่เพิ่ม ฐานะสุทธิเท่าเดิม|Moving cash into savings does not change net worth.'],
  ['เก็บเป็นเงินสด|Keep cash handy',{joy:2},'ยังมีเงินในมือพร้อมใช้|Your cash stays available.'],{repeat:true,when:s=>s.cash>=1000})
@@ -166,7 +166,7 @@ family('marry',20,65,'town',s=>s.relationship===1,'อนาคตร่วม�
 family('child',22,56,'home',s=>s.relationship>=1,'การมีลูก|Raising a child','คุณกับคนรักคุยกันเรื่องการเพิ่มสมาชิกในครอบครัว|You and your partner consider raising a child.',
  ['วางแผนมีลูก|Raise a child',{children:1,joy:12,hp:-6,cash:-3000},'ครอบครัวมีสมาชิกใหม่ ค่าครองชีพวัยทำงานเพิ่ม 1,400 บาทต่องวด|Your family grows. Work-period costs rise by ฿1,400 per round.'],
  ['ใช้ชีวิตสองคน|Remain a couple',{joy:6,hp:3},'คุณทั้งคู่มีเวลาให้กันมากขึ้น|You have more time together.'])
-family('schoolfee',27,75,'school',s=>s.children>0,'ค่าเรียนลูก|School costs','ลูกสนใจเรียนดนตรี ค่าอุปกรณ์ 2,500 บาท|Your child needs ฿2,500 of music equipment.',
+family('schoolfee',27,75,'school',s=>s.children>0&&s.age-s.history.find(h=>h.event==='child').age>=6,'ค่าเรียนลูก|School costs','ลูกสนใจเรียนดนตรี ค่าอุปกรณ์ 2,500 บาท|Your child needs ฿2,500 of music equipment.',
  ['ซื้ออุปกรณ์|Buy the equipment',{cash:-2500,joy:8},'ลูกได้ฝึกหลังเลิกเรียน|Your child gets to practise after school.'],
  ['ยืมจากชมรม|Borrow from a club',{ties:7,hp:-3},'คุณช่วยงานชมรมแลกกับเวลาใช้เครื่องดนตรี|You volunteer in exchange for access.'])
 family('care',25,70,'clinic',()=>true,'วันนัดของคนที่บ้าน|Family appointment','คนในครอบครัวต้องการคนพาไปโรงพยาบาล|A relative needs help getting to hospital.',
@@ -193,3 +193,40 @@ card('bones',60,110,'clinic','ข้อเข่าเริ่มล้า|Achi
 card('memory',65,110,'home','กล่องรูปเก่า|A box of photographs','คุณเจอรูปคนที่ไม่ได้ติดต่อกันมานาน|A photograph reminds you of someone from years ago.',
  ['โทรหาเพื่อน|Call a friend',{ties:6,joy:8},'คุณได้นัดพบกันอีกครั้ง|You arrange to meet again.'],
  ['จัดอัลบั้ม|Make an album',{joy:5,hp:3},'คุณได้ใช้ช่วงบ่ายอย่างสงบ|You enjoy a quiet afternoon.'])
+
+card('library',6,16,'school','ห้องสมุดปิดเร็ว|Early closing','โรงเรียนขาดคนดูแลห้องสมุดหลังเลิกเรียน|The school has no librarian after class.',
+ ['ยืมหนังสือกลับบ้าน|Borrow books',{skill:1},'คุณได้ฝึกอ่านเองที่บ้าน|You practise reading at home.'],
+ ['ช่วยจัดเวรกับเพื่อน|Organise a rota',{ties:8,trust:4,hp:-3},'ห้องสมุดเปิดต่อได้อีกชั่วโมง|The library stays open for another hour.'])
+card('travelgrant',12,21,'city','รอบชิงต่างจังหวัด|An away final','ทีมของคุณเข้ารอบชิง แต่โรงเรียนออกค่าเดินทางให้ได้เพียงครึ่งเดียว|Your team made the final. The school covers only half the fare.',
+ ['ออกส่วนต่างเอง|Pay the difference',{cash:-900,skill:2},'คุณได้ลงสนามจริงและลองใช้สิ่งที่ฝึกมา|You put your training to work at the final.'],
+ ['ขอผู้สนับสนุนในชุมชน|Ask local sponsors',{ties:8,hp:-4,flag:'sponsor'},'ร้านค้าในย่านนั้นช่วยค่าเดินทางและขอให้ทีมกลับมาช่วยงาน|Local shops fund the trip and ask for help later.'],{when:s=>s.cash>=900||s.age>=18})
+card('sponsor',13,30,'shop','กลับไปขอบคุณ|Giving back','ร้านที่ช่วยค่าเดินทางมีพื้นที่ว่างในงานประจำปีให้ทีมของคุณ|Your sponsor offers your team a booth at the annual fair.',
+ ['สอนรุ่นน้อง|Coach younger students',{trust:7,skill:1},'รุ่นน้องได้ฝึกโดยไม่มีค่าเรียน|Younger students get a free workshop.'],
+ ['จำหน่ายผลงาน|Sell your work',{cash:650,side:1},'คุณได้ลูกค้ากลุ่มแรกจากงานนี้|You find your first customers.'],follow('sponsor'))
+adult('intern','office','ฝึกงานไม่มีค่าตอบแทน|An unpaid internship','ที่ฝึกงานมีชื่อเสียงอยู่ไกลบ้าน ค่าเดินทางทั้งงวด 3,500 บาท|A prestigious internship costs ฿3,500 in travel and pays nothing.',
+ ['รับโอกาสฝึกงาน|Take the placement',{cash:-3500,skill:2,ties:8},'คุณได้ผลงานและคนอ้างอิง แต่ต้องรับภาระค่าเดินทางเอง|You gain a portfolio and a reference at your own expense.'],
+ ['รับงานใกล้บ้าน|Work nearby',{cash:2400,side:1},'คุณมีรายได้ทันทีและได้ประสบการณ์จากหน้างาน|You earn money and learn on the job.'],{when:s=>!s.job&&s.age<32,weight:()=>5})
+adult('permit','civic','คิวใบอนุญาต|The permit queue','คิวขอใช้พื้นที่ขายของยาวหลายสัปดาห์ มีคนอ้างว่าจ่ายเพิ่มแล้วจะได้คิวเร็ว|A permit takes weeks. Someone offers faster approval for a fee.',
+ ['รอตามคิว|Wait your turn',{cash:-600,trust:7},'ระหว่างรอ คุณจ่ายค่าเช่าที่สำรองและได้ใบอนุญาตตามคิว|You rent a temporary stall until your permit arrives.'],
+ ['จ่ายให้คนกลาง|Pay the intermediary',{cash:-1800,joy:-7,flag:'fakepermit'},'คุณได้กระดาษรับรองที่ไม่มีเลขคำขอ|The slip you receive has no application number.'],{when:s=>s.side>0||s.job==='own',weight:()=>3})
+card('fakepermit',18,110,'civic','เลขคำขอที่หายไป|Missing application','สำนักงานตรวจไม่พบรายการที่คนกลางอ้างว่ายื่นให้|The office has no record of the application.',
+ ['ยื่นใหม่ด้วยตัวเอง|Reapply in person',{hp:-5,finance:1},'คุณเสียเวลาอีกหนึ่งวัน แต่มีเลขติดตามคำขอแล้ว|You lose another day but get a tracking number.'],
+ ['รวมผู้เสียหายร้องเรียน|File a joint complaint',{ties:8,trust:5,joy:-3},'ผู้ค้าอีกหลายคนแจ้งปัญหาเดียวกัน เรื่องเข้าสู่การตรวจสอบ|Other vendors report the same problem. An inquiry begins.'],follow('fakepermit'))
+adult('paygap','office','งานเท่ากัน ค่าแรงต่างกัน|Same work, different pay','คุณพบว่าพนักงานสัญญาจ้างที่ทำงานแบบเดียวกันได้รับค่าจ้างน้อยกว่า|Contract staff earn less for the same work.',
+ ['เสนอเกณฑ์ค่าแรงที่ชัดเจน|Ask for pay bands',{trust:9,ties:5,hp:-5},'ฝ่ายบุคคลเริ่มทบทวนเกณฑ์ร่วมกับพนักงาน|HR starts reviewing pay bands with staff.'],
+ ['ช่วยเพื่อนเตรียมย้ายงาน|Help a colleague apply',{skill:1,ties:6},'เพื่อนมีทางเลือกเพิ่ม แต่ช่องว่างรายได้ในทีมยังอยู่|Your colleague has another option. The pay gap remains.'],{when:working})
+adult('supplier','shop','คำสั่งซื้อก้อนใหญ่|A large order','มีลูกค้าสั่งของเกินกำลังผลิตในหนึ่งสัปดาห์|A customer orders more than you can make in a week.',
+ ['แบ่งงานให้ร้านข้าง ๆ|Share the order',{cash:4500,ties:9},'กำไรแบ่งกันสองร้าน แต่ส่งของทันกำหนด|Two shops share the profit and deliver on time.'],
+ ['ทำเองทั้งหมด|Handle it yourself',{cash:7900,hp:-13,joy:-5},'ยอดขายสูงขึ้นแลกกับหลายคืนที่แทบไม่ได้นอน|Sales climb after several sleepless nights.'],{when:s=>s.job==='own',weight:()=>9})
+any('heat','city','คลื่นความร้อน|A heatwave','อากาศร้อนจัด ศูนย์พักในชุมชนเปิดถึงช่วงเย็น|The neighbourhood cooling centre is open until evening.',
+ ['ไปพักที่ศูนย์|Use the centre',{hp:7,ties:4},'คุณได้พักในที่เย็นและรู้จักคนในละแวกบ้าน|You cool down and meet neighbours.'],
+ ['ปรับที่พักให้เย็นลง|Cool your home',{cash:-600,hp:9,joy:4},'คุณพักผ่อนได้ดีขึ้น แต่มีค่าใช้จ่ายเพิ่ม|You sleep better at an extra cost.'],{when:s=>s.age>=18,weight:s=>s.hp<35?4:1})
+any('consent','home','รูปที่ถูกตัดต่อ|An altered image','ก่อนวันเลือกตั้ง มีภาพนักการเมืองถูกส่งต่อพร้อมข้อความรุนแรง|An inflammatory image of a candidate circulates before an election.',
+ ['ตามหาภาพต้นฉบับ|Find the original',{trust:8,hp:-3},'คุณพบภาพเต็มที่ให้บริบทต่างไปจากข้อความที่แชร์|The uncropped photo tells a different story.'],
+ ['ถามผู้จัดเวทีในพื้นที่|Ask the local organiser',{ties:5,joy:-2},'ผู้จัดชี้แจงเหตุการณ์ในงาน แต่การโต้เถียงยังดำเนินต่อ|The organiser clarifies what happened. The argument continues.'],{when:s=>s.age>=18})
+card('clinicbus',50,110,'clinic','รถรับส่งผู้ป่วย|A hospital shuttle','โรงพยาบาลเปิดจุดรับส่งใหม่ แต่เวลารถไม่ตรงกับนัดของคุณ|The new hospital shuttle runs at the wrong time for your appointment.',
+ ['เลื่อนเวลาให้ตรงรถ|Change the appointment',{hp:6,finance:1},'คุณไปถึงตามนัดใหม่และประหยัดค่าเดินทาง|The new time works and saves you the fare.'],
+ ['นัดเพื่อนร่วมทาง|Share a ride',s=>({cash:s.ties>=40?-100:-450,hp:7,ties:4}),'คนรู้จักในเส้นทางเดียวกันช่วยแบ่งค่าใช้จ่าย|Neighbours on the same route help split the fare.'])
+card('pensionhelp',60,110,'civic','บริการผ่านแอป|An online-only service','การลงทะเบียนรับความช่วยเหลือต้องใช้แอปที่คุณไม่เคยใช้|A community benefit requires an unfamiliar app.',
+ ['ไปที่จุดช่วยเหลือ|Visit the help desk',{cash:1000,hp:-4},'คุณรอเกือบทั้งวันก่อนลงทะเบียนสำเร็จ|You complete registration after a long wait.'],
+ ['เรียนกับกลุ่มในชุมชน|Learn with neighbours',{cash:1000,skill:1,ties:4},'คุณลงทะเบียนสำเร็จและช่วยคนอื่นทำตามได้|You register successfully and help others do the same.'])

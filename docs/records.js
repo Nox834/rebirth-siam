@@ -10,7 +10,7 @@ const records=(()=>{
       const queue=JSON.parse(localStorage.getItem('siam.queue')||'[]')
       for(const record of queue){
         const result=await fetch(url,{method:'POST',body:JSON.stringify(record),keepalive:true,credentials:'omit'})
-        if(!result.ok||!(await result.json()).ok)break
+        if(result.status!==400&&(!result.ok||!(await result.json()).ok))break
         const fresh=JSON.parse(localStorage.getItem('siam.queue')||'[]')
         localStorage.setItem('siam.queue',JSON.stringify(fresh.filter(v=>v.id!==record.id||v.finished!==record.finished)))
       }
