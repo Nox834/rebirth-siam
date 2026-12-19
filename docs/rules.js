@@ -34,7 +34,6 @@ const jobs={
 const bars=['hp','joy','ties','trust']
 const pick=(xs,r=Math.random)=>xs[Math.floor(r()*xs.length)]
 const net=s=>s.cash+s.savings-s.debt-s.loan
-const has=(s,t)=>s.person.traits.includes(t)
 const eligible=(s,id)=>Object.entries(jobs[id][2]).every(([key,n])=>s[key]>=n)
 const nicknames=['ภู','อิง','ดาว','ปัน','ต้น','มุก','ฟ้า','ข้าว','มิน','แชมป์','ฝน','พลอย','ฟิล์ม','ณัฐ','นัท','เนย','เก้า','บีม','ไผ่','ออม','วิน','ดิว','แป้ง','ทะเล','ใบชา']
 function randomPerson(r=Math.random){
@@ -62,9 +61,14 @@ function offer(s,r){
     ]}
 }
 function interest(s){return [Math.round(s.debt*.01),Math.round(s.loan*.05)]}
+function budget(s){
+  const income=s.retired?2500:s.pay
+  const cost=s.job?10500+s.children*1400:s.retired?2000:0
+  return {income,cost,available:s.cash+income-cost}
+}
 function payment(s){
   const [a,b]=interest(s), total=s.debt+s.loan+a+b
-  const max=Math.min(total,s.cash,Math.max(2000,Math.ceil(total*.5)))
+  const max=Math.min(total,budget(s).available,Math.max(2000,Math.ceil(total*.5)))
   const option=amount=>[amount?'ชำระ '+amount.toLocaleString('en-US')+' บาท|Pay ฿'+amount.toLocaleString('en-US'):'ขอเลื่อนจ่าย|Defer payment',
     {repay:amount},amount?'ตัดหนี้นอกระบบก่อน ยอดที่เหลือจึงไปลดหนี้ในระบบ|Payment goes to informal debt first, then bank debt.':'ยอดค้างยังอยู่และอาจมีดอกเบี้ยในงวดหน้า|Your balance carries over and can accrue interest.']
   return {id:'payment',scene:'home',title:'ถึงงวดชำระหนี้|Payment due',amounts:[a,b,total],
@@ -84,7 +88,7 @@ function nextEvent(s,r=Math.random){
     if(job)return job
   }
   const family=pool.filter(e=>e.family)
-  if(family.length&&gap('family')>=4&&r()<.48)return pick(family,r)
+  if(family.length&&gap('family')>=3&&r()<.58)return pick(family,r)
   const weighted=pool.flatMap(e=>Array(e.weight?e.weight(s):1).fill(e))
   return pick(weighted.length?weighted:events.filter(e=>e.repeat&&gap(e.id)>1&&s.age>=e.min&&s.age<=e.max&&(!e.when||e.when(s))),r)
 }
@@ -103,16 +107,15 @@ function resolve(s,index,r=Math.random){
   const [choice,changes,reason]=options[index], before={...s,net:net(s)}
   const delta=changes
   const lines=[], post=(text,n)=>{s.cash+=n;lines.push([text,n])}
-  const pay=s.pay, fee=s.job?10500+s.children*1400:s.retired?2000:0
-  if(pay)post('เงินเดือน|Pay',pay)
-  if(s.retired)post('รายรับหลังเกษียณ|Retirement income',2500)
-  if(fee)post('ค่าครองชีพ|Living costs',-fee)
+  const {income,cost}=budget(s)
+  if(income)post(s.retired?'รายรับหลังเกษียณ|Retirement income':'เงินเดือน|Pay',income)
+  if(cost)post('ค่าครองชีพ|Living costs',-cost)
   if(delta.cash)post('จากทางเลือก|Choice',delta.cash)
   for(const k of [...bars,'skill','finance','side','savings','debt','loan','children'])s[k]+=delta[k]||0
   if(delta.repay!==undefined){
     const [a,b]=interest(s)
     s.debt+=a;s.loan+=b
-    const paid=Math.min(s.cash,s.debt+s.loan,delta.repay), informal=Math.min(s.loan,paid)
+    const paid=Math.max(0,Math.min(s.cash,s.debt+s.loan,delta.repay)), informal=Math.min(s.loan,paid)
     s.loan-=informal;s.debt-=paid-informal
     if(paid)post('ชำระหนี้|Repayment',-paid)
   }
@@ -128,9 +131,10 @@ function resolve(s,index,r=Math.random){
   if(delta.clear)delete s.flags[delta.clear]
   const wear=s.age>=75?10:s.age>=60?6:s.age>=40?3:1
   s.hp-=wear+(s.joy<25?3:0)
-  if(delta.risk&&r()<delta.risk)s.hp=0
+  const accident=delta.risk&&r()<delta.risk
+  if(accident)s.hp=0
   for(const k of bars)s[k]=Math.min(100,Math.max(0,s[k]))
-  if(!s.hp)s.cause=delta.risk?'อุบัติเหตุ|Accident':'สุขภาพทรุดโทรม|Declining health'
+  if(!s.hp)s.cause=accident?'อุบัติเหตุ|Accident':'สุขภาพทรุดโทรม|Declining health'
   else if(s.age>=95||(s.age>=72&&r()<(s.age-70)*.012+(100-s.hp)*.0015))s.cause='สิ้นอายุขัย|Natural causes'
   const diff=Object.fromEntries(Object.keys(labels).map(k=>[k,k==='net'?net(s)-before.net:s[k]-before[k]]).filter(([,v])=>v))
   s.history.push({id:family?'family':id,event:id,age:s.age,title,choice,reason,lines,diff,net:net(s),wear})

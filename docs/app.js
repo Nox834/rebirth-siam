@@ -112,7 +112,7 @@ function situation(){
     note=small(t('หากกู้ ดอกเบี้ยงวดแรก |First interest payment ')+money(Math.round(c.options.find(o=>o[1].loan>0)[1].loan*.05)))
   }
   const buttons=c.options.map(([title,d],i)=>{
-    const costs=d.cash<0?-(s.cash+d.cash):0
+    const costs=d.cash<0?-(budget(s).available+d.cash):0
     const warning=costs>s.savings?small(t('เงินไม่พอ จะกู้ส่วนขาด |Shortfall loan ')+money(costs-s.savings)):costs>0?small(t('ใช้เงินออม |From savings ')+money(costs)):''
     const payoff=d.repay!==undefined?small(t('เหลือหนี้ |Debt left ')+money(c.amounts[2]-d.repay)):''
     return '<button class="choice" data-do="choose:'+i+'"><b>'+t(i?'ข|B':'ก|A')+'</b><div>'+t(title)+changes(d)+payoff+warning+'</div></button>'

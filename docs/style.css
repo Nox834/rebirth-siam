@@ -164,4 +164,13 @@ article>b{color:var(--sea)}article p{margin:.35rem 0}
   article{grid-template-columns:1fr;gap:0}.chips{gap:5px}.change{font-size:.88rem}
   main{padding:16px 0}.picks button{padding:.4rem .63rem}
 }
+@media(min-width:1100px) and (max-height:850px){
+  .maker,.paper:has(.summary){padding:16px 26px}
+  .maker .sprite{height:158px}.maker .fields{gap:7px}
+  .maker .split,.summary{margin:9px 0}
+  .maker .actions,.summary ~ .actions{margin-top:12px}
+  .maker .trait{padding:6px 3px}.maker .picks button{min-height:38px;padding:5px 9px}
+  .maker h2,.paper:has(.summary) h2{font-size:1.7rem;margin:0}
+  .traits,.cause{margin:6px auto}
+}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
