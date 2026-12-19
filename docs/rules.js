@@ -17,7 +17,7 @@ const labels={
   hp:'พลังกาย|Health',joy:'ความสุข|Happiness',ties:'สายสัมพันธ์|Connections',trust:'ความน่าเชื่อถือ|Trust',
   cash:'เงินสด|Cash',savings:'เงินออม|Savings',debt:'หนี้ในระบบ|Bank debt',loan:'หนี้นอกระบบ|Informal debt',
   skill:'วิชาชีพ|Career skill',finance:'การเงิน|Finance',side:'งานเสริม|Side jobs',
-  pay:'รายได้ต่อเดือน|Monthly pay',net:'ทรัพย์สินสุทธิ|Net worth'
+  pay:'รายได้ต่อเดือน|Monthly pay',property:'มูลค่าบ้าน|Home value',net:'ทรัพย์สินสุทธิ|Net worth'
 }
 // Position, salary, minimum requirements, uniform
 const jobs={
@@ -33,7 +33,7 @@ const jobs={
 }
 const bars=['hp','joy','ties','trust']
 const pick=(xs,r=Math.random)=>xs[Math.floor(r()*xs.length)]
-const net=s=>s.cash+s.savings-s.debt-s.loan
+const net=s=>s.cash+s.savings+(s.property||0)-s.debt-s.loan
 const eligible=(s,id)=>Object.entries(jobs[id][2]).every(([key,n])=>s[key]>=n)
 const nicknames=['ภู','อิง','ดาว','ปัน','ต้น','มุก','ฟ้า','ข้าว','มิน','แชมป์','ฝน','พลอย','ฟิล์ม','ณัฐ','นัท','เนย','เก้า','บีม','ไผ่','ออม','วิน','ดิว','แป้ง','ทะเล','ใบชา']
 function randomPerson(r=Math.random){
@@ -42,7 +42,7 @@ function randomPerson(r=Math.random){
   return {name:pick(nicknames,r),gender:pick([0,1,2],r),look:pick([0,1,2],r),tier:pick([0,1,2,3,4],r),traits:chosen}
 }
 function initial(person,r=Math.random){
-  const s={person,age:0,cash:groups[person.tier][1],savings:0,debt:0,loan:0,job:'',career:'',pay:0,
+  const s={person,age:0,cash:groups[person.tier][1],savings:0,property:0,debt:0,loan:0,job:'',career:'',pay:0,
     hp:70+Math.floor(r()*21),joy:65,ties:20,trust:50,skill:0,finance:0,side:0,
     relationship:0,children:0,retired:false,flags:{},history:[],cause:'',phase:'birth',start:Date.now()}
   for(const t of person.traits)for(const [key,n] of Object.entries(traits[t][1]))s[key]+=n
@@ -66,7 +66,7 @@ function offer(s,r){
 function interest(s){return [Math.round(s.debt*.01),Math.round(s.loan*.05)]}
 function budget(s){
   const income=s.retired?2500:s.pay
-  const cost=s.job?10500+s.children*1400:s.retired?2000:0
+  const cost=s.job?10500+s.children*1400-(s.property?1500:0):s.retired?2000:0
   return {income,cost,available:s.cash+income-cost}
 }
 function payment(s){
@@ -114,7 +114,7 @@ function resolve(s,index,r=Math.random){
   if(income)post(s.retired?'รายรับหลังเกษียณ|Retirement income':s.job==='own'?'รายได้กิจการ|Business income':'เงินเดือน|Pay',income)
   if(cost)post('ค่าครองชีพ|Living costs',-cost)
   if(delta.cash)post('จากทางเลือก|Choice',delta.cash)
-  for(const k of [...bars,'skill','finance','side','savings','debt','loan','children'])s[k]+=delta[k]||0
+  for(const k of [...bars,'skill','finance','side','savings','property','debt','loan','children'])s[k]+=delta[k]||0
   if(delta.repay!==undefined){
     const [a,b]=interest(s)
     s.debt+=a;s.loan+=b

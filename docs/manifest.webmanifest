@@ -1,0 +1,23 @@
+{
+  "name": "Re:Birth Siam",
+  "short_name": "Re:Birth Siam",
+  "description": "เกมจำลองชีวิตคนไทย",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#14383d",
+  "background_color": "#14383d",
+  "icons": [
+    {
+      "src": "art/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "art/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

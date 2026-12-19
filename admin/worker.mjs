@@ -1,5 +1,6 @@
 const host='https://rebirth-siam-nox834.sleekart128.chatgpt.site'
 const origins=[host,'https://nox834.github.io']
+const play='https://nox834.github.io/rebirth-siam/'
 const causes=['อุบัติเหตุ','สุขภาพทรุดโทรม','สิ้นอายุขัย']
 const jobs=['','helper','sales','office','tech','accounts','chef','design','lead','own']
 const integer=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max
@@ -14,18 +15,23 @@ async function api(request,path,env){
   const origin=request.headers.get('origin')
   const headers={'cache-control':'no-store','vary':'Origin'}
   const send=(status,value={ok:false})=>Response.json(value,{status,headers})
-  if(request.method!=='POST')return send(405)
+  if(!['OPTIONS','POST'].includes(request.method))return send(405)
   if(!origins.includes(origin))return send(403)
+  headers['access-control-allow-origin']=origin
+  if(request.method==='OPTIONS'){
+    headers['access-control-allow-methods']='POST'
+    headers['access-control-allow-headers']='X-Developer-Key, Content-Type'
+    return new Response(null,{status:204,headers})
+  }
   if(Number(request.headers.get('content-length'))>1536)return send(413)
   if(path==='/api/report'){
-    if(origin!==host||!env.ADMIN_KEY||request.headers.get('x-developer-key')!==env.ADMIN_KEY)return send(401)
+    if(!env.ADMIN_KEY||request.headers.get('x-developer-key')!==env.ADMIN_KEY)return send(401)
     const page=Number(new URL(request.url).searchParams.get('page')||0)
     if(!integer(page,0,100000))return send(400)
     const {results}=await env.DB.prepare('SELECT name,start,finished,age,job,seconds,net,cause FROM runs ORDER BY start DESC,id LIMIT 500 OFFSET ?').bind(page*500).all()
     return send(200,{results})
   }
   if(path!=='/api/runs')return send(404)
-  headers['access-control-allow-origin']=origin
   const row=await request.json().catch(()=>null)
   if(!row||!valid(row))return send(400)
   const {id,name,start,finished,age,job,seconds,net,cause}=row
@@ -38,7 +44,10 @@ export default {
   async fetch(request,env){
     const path=new URL(request.url).pathname
     if(path.startsWith('/api/'))return api(request,path,env)
-    const file=assets[path==='/'?'/index.html':path==='/admin/'?'/admin':path]
+    if(path==='/'||path==='/index.html')return Response.redirect(play,302)
+    if(path==='/admin'||path==='/admin/')return Response.redirect(play+'admin/',302)
+    // A visitor can still finish a device-local save on the old origin.
+    const file=assets[path==='/previous'?'/index.html':path]
     if(!file||!['GET','HEAD'].includes(request.method))return new Response('Not found',{status:404})
     const [type,data]=file
     const bytes=request.method==='HEAD'?null:Uint8Array.from(atob(data),c=>c.charCodeAt(0))

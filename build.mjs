@@ -11,9 +11,5 @@ for(const dir of ['','art/']){
     if(name.isFile()&&!name.name.startsWith('.'))include('/'+dir+name.name,'docs/'+dir+name.name)
   }
 }
-include('/admin','admin/index.html')
-include('/report.js','admin/report.js')
-include('/fflate.js','admin/vendor/index.js')
-include('/fflate-license','admin/vendor/LICENSE')
 mkdirSync('dist/server',{recursive:true})
 writeFileSync('dist/server/index.js','const assets='+JSON.stringify(assets)+'\n'+readFileSync('admin/worker.mjs','utf8'))

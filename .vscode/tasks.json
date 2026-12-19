@@ -1,0 +1,51 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Siam • Play offline",
+      "type": "process",
+      "command": "explorer.exe",
+      "args": [
+        "${workspaceFolder}/docs/index.html"
+      ],
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Siam • Play on GitHub",
+      "type": "process",
+      "command": "explorer.exe",
+      "args": [
+        "https://nox834.github.io/rebirth-siam/"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Siam • Developer Excel",
+      "type": "process",
+      "command": "explorer.exe",
+      "args": [
+        "https://nox834.github.io/rebirth-siam/admin/"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Siam • Test game, sound and Excel",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$runtime=\"$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node\"; if(Test-Path \"$runtime/bin/node.exe\"){$env:PATH=\"$runtime/bin;$env:PATH\";$env:NODE_PATH=\"$runtime/node_modules\"}; foreach($file in 'build.mjs','tests/api.mjs','tests/audio.cjs','tests/runs.cjs','tests/ui.cjs','tests/release.cjs'){node $file; if($LASTEXITCODE -ne 0){exit 1}}"
+      ],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}

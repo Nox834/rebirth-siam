@@ -1,0 +1,16 @@
+{
+  "folders": [
+    {
+      "name": "Re:Birth Siam",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "workbench.startupEditor": "none",
+    "editor.wordWrap": "on",
+    "files.exclude": {
+      "dist": true,
+      "tests/screens": true
+    }
+  }
+}

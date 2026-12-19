@@ -49,6 +49,12 @@ h1 span,h1 em{color:var(--gold)}h1 em{display:block;margin-left:.85em;font-size:
 .menu button{justify-content:start;font-size:1.25rem;gap:1rem;padding-left:1.6rem;min-height:58px;color:var(--ink);border-width:3px}
 .menu .teal{color:white}.menu button:disabled{opacity:.79;background:#d5d1c1}
 .menu small{font-size:.93rem;margin-top:2px}
+.menu .slots{width:max-content;background:#12343be8;color:var(--paper);font-size:.96rem;min-height:38px;padding:6px 14px;border:1px solid #fce2a36b;gap:9px}
+.menu small{overflow-wrap:anywhere}
+dialog:has(.slot){width:min(94vw,560px)}
+.slot{display:grid;grid-template-columns:26px 52px 1fr;gap:.6rem;text-align:left;width:100%;margin-top:13px;padding:9px 14px;overflow-wrap:anywhere}
+.slot .sprite{height:72px}.slot small{display:block;font-weight:500}
+.slot svg{justify-self:center}.slot b{text-align:center}
 h2{font-size:clamp(1.65rem,2.7vw,2.5rem);line-height:1.24;letter-spacing:-.025em;overflow-wrap:anywhere}
 h3{font-size:1.2rem;color:var(--sea)}
 small{font-size:.86rem;line-height:1.5}
@@ -134,6 +140,8 @@ article>b{color:var(--sea)}article p{margin:.35rem 0}
   .actor div{font-size:.88rem}.square,.tool{min-height:41px}.square{width:41px}
 }
 @media(max-width:650px){
+  .menu .slots{min-height:35px;padding:5px 12px}
+  [data-screen=menu] .menu{gap:10px}
   #scenery.town{background-position:67% center}
   [data-screen=menu] #scenery:after{background:linear-gradient(#102d3c51 0,#102d3c00 46%,#092435d9 95%)}
   [data-screen=menu] main{justify-content:center;align-items:stretch;padding:16px 0}
@@ -177,4 +185,5 @@ article>b{color:var(--sea)}article p{margin:.35rem 0}
   .maker h2,.paper:has(.summary) h2{font-size:1.7rem;margin:0}
   .traits,.cause{margin:6px auto}
 }
+@media(max-width:360px){nav{gap:4px}.square{width:37px}.tool{padding:5px 8px}}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}

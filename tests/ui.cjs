@@ -37,7 +37,7 @@ const url=process.argv[2]||pathToFileURL(path.resolve(__dirname,'../docs/index.h
     await check();await click('choose:'+(n%2))
   }
  }
- await check('end');await click('home');await click('lang');await click('random');await click('next');await check('random')
+ await check('end');await click('home');await click('lang');await click('random');await click('confirm');await click('next');await check('random')
  assert.deepEqual(errors,[])
  await p.close()
  }

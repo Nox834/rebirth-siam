@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Re:Birth Siam • Play offline",
+      "type": "chrome",
+      "request": "launch",
+      "file": "${workspaceFolder}/docs/index.html",
+      "webRoot": "${workspaceFolder}/docs",
+      "runtimeArgs": [
+        "--start-maximized"
+      ]
+    },
+    {
+      "name": "Re:Birth Siam • GitHub Pages",
+      "type": "chrome",
+      "request": "launch",
+      "url": "https://nox834.github.io/rebirth-siam/",
+      "webRoot": "${workspaceFolder}/docs"
+    }
+  ]
+}

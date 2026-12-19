@@ -25,7 +25,8 @@ form.onsubmit=async event=>{
   try{
     const rows=[['เริ่มเล่น (เวลาไทย)','ชื่อในเกม','สถานะ','อายุสุดท้าย','อาชีพล่าสุด','เวลาเล่น (วินาที)','ทรัพย์สุทธิ (บาท)','สาเหตุจบชีวิต']]
     for(let page=0;;page++){
-      const response=await fetch('/api/report?page='+page,{method:'POST',headers:{'X-Developer-Key':key},cache:'no-store'})
+      const response=await fetch('https://rebirth-siam-nox834.sleekart128.chatgpt.site/api/report?page='+page,{
+        method:'POST',headers:{'X-Developer-Key':key},cache:'no-store',credentials:'omit',redirect:'error'})
       if(response.status===401)throw Error('รหัสผู้พัฒนาไม่ถูกต้อง')
       if(!response.ok)throw Error('โหลดรายงานไม่สำเร็จ')
       const {results}=await response.json()

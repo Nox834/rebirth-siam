@@ -24,7 +24,10 @@ for(let i=0;i<rounds;i++){
   assert.equal(JSON.stringify(s),state)
   s=JSON.parse(state)
   for(const k of ['hp','joy','ties','trust'])assert(s[k]>=0&&s[k]<=100)
-  for(const k of ['cash','loan','debt','savings'])assert(Number.isSafeInteger(s[k])&&s[k]>=0,c.id+' '+k+' '+s[k])
+  for(const k of ['cash','loan','debt','savings','property'])assert(Number.isSafeInteger(s[k])&&s[k]>=0,c.id+' '+k+' '+s[k])
+  if(save.property)assert(!['rent','renthelp','housing','purchase'].includes(c.id))
+  if(c.id==='purchase'&&idx===0)assert.equal(s.property,100000)
+  if(c.id==='downsizing'&&idx===0)assert.equal(s.property,0)
   assert.equal(game.net(s),s.history.at(-1).net)
   assert(s.history.length<50)
  }

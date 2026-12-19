@@ -72,7 +72,7 @@ adult('perform','shop','งานพิธีกร|Hosting a local fair','ผ�
  ['ทำงานหลังเวที|Join the crew',{cash:1500,skill:1,hp:-4},'คุณได้ฝึกแก้ปัญหาหน้างาน|You learn to improvise under pressure.'])
 adult('rent','home','ค่าเช่าขึ้น|Rent increase','เจ้าของห้องแจ้งขึ้นค่าเช่าในงวดหน้า|Your landlord is raising the rent.',
  ['ย้ายไปไกลขึ้น|Move farther out',{cash:-900,hp:-6},'ค่าขนย้ายไม่แพง แต่เดินทางเหนื่อยกว่าเดิม|Moving costs less, but the commute wears you out.'],
- ['อยู่ต่อใกล้งาน|Stay near work',{cash:-2500,joy:4},'คุณจ่ายเพิ่มเพื่อรักษาเวลาเดินทาง|You pay more to keep a short commute.'],{weight:s=>low(s)?4:1})
+ ['อยู่ต่อใกล้งาน|Stay near work',{cash:-2500,joy:4},'คุณจ่ายเพิ่มเพื่อรักษาเวลาเดินทาง|You pay more to keep a short commute.'],{when:s=>!s.property,weight:s=>low(s)?4:1})
 adult('bike','city','รถเสียกลางฝน|Breakdown in the rain','ค่าซ่อมรถ 3,000 บาท และคุณต้องใช้รถพรุ่งนี้|Repairs cost ฿3,000 and you need the bike tomorrow.',
  ['จ่ายค่าซ่อมทันที|Pay now',{cash:-3000},'รถกลับมาใช้งานได้โดยไม่เพิ่มหนี้|Your bike is back on the road, debt unchanged.'],
  ['กู้นอกระบบ|Borrow informally',{loan:3000,joy:-5},'คุณเก็บเงินสดไว้ แต่ต้องรับดอกเบี้ยงวดหน้า|You keep cash on hand but owe interest next round.'],{when:s=>s.cash>=3000})
@@ -118,7 +118,7 @@ adult('busroutes','civic','รถเมล์เที่ยวสุดท้�
  ['ส่งความคิดเห็นออนไลน์|Send feedback online',{joy:2,trust:3},'ข้อเสนอของคุณถูกรวมในรายงาน|Your feedback makes it into the report.'])
 adult('housing','home','โอกาสตั้งตัว|A head start','ครอบครัวเสนอให้ใช้ห้องว่างแทนการเช่าบ้าน|Your family offers a spare room so you can avoid rent.',
  ['ย้ายกลับบ้าน|Move home',{savings:9000,joy:-3},'คุณออมได้เร็วขึ้นด้วยพื้นที่ของครอบครัว|Family property lets you save more quickly.'],
- ['ปล่อยให้ญาติใช้|Let relatives stay',{ties:10,joy:4},'ญาติมีที่พักใกล้ที่ทำงาน|Relatives get a place near work.'],{when:rich,weight:()=>5})
+ ['ปล่อยให้ญาติใช้|Let relatives stay',{ties:10,joy:4},'ญาติมีที่พักใกล้ที่ทำงาน|Relatives get a place near work.'],{when:s=>rich(s)&&!s.property,weight:()=>5})
 adult('flood','home','น้ำท่วมชุมชน|Flooded streets','ฝนตกต่อเนื่อง น้ำเข้าบ้านก่อนออกไปทำงาน|Rising water reaches your home before work.',
  ['จ้างรถขนของ|Hire a truck',{cash:-2500,hp:-2},'คุณย้ายของทัน แต่เสียเงินก้อนหนึ่ง|You save your belongings at a cost.'],
  ['ขอแรงเพื่อนบ้าน|Call neighbours',s=>({ties:6,hp:s.ties>=35?-5:-13}), 'ความสัมพันธ์ในชุมชนช่วยแบ่งแรงขนของ|People you know help carry the load.'],{weight:s=>low(s)?3:1})
@@ -230,3 +230,16 @@ card('clinicbus',50,110,'clinic','รถรับส่งผู้ป่วย|
 card('pensionhelp',60,110,'civic','บริการผ่านแอป|An online-only service','การลงทะเบียนรับความช่วยเหลือต้องใช้แอปที่คุณไม่เคยใช้|A community benefit requires an unfamiliar app.',
  ['ไปที่จุดช่วยเหลือ|Visit the help desk',{cash:1000,hp:-4},'คุณรอเกือบทั้งวันก่อนลงทะเบียนสำเร็จ|You complete registration after a long wait.'],
  ['เรียนกับกลุ่มในชุมชน|Learn with neighbours',{cash:1000,skill:1,ties:4},'คุณลงทะเบียนสำเร็จและช่วยคนอื่นทำตามได้|You register successfully and help others do the same.'])
+
+card('purchase',25,54,'home','บ้านหลังแรก|A first home','บ้านชุมชนราคา 100,000 บาท ดาวน์ 20,000 บาท ที่เหลือเป็นหนี้ในระบบ ดอกเบี้ย 1% ต่องวดชำระ|A community home costs ฿100,000. Put down ฿20,000 and borrow the rest at 1% per payment round.',
+ ['ผ่อนบ้าน|Buy the home',{cash:-20000,debt:80000,property:100000,joy:8},'คุณมีบ้านแล้ว ค่าครองชีพขณะทำงานลดลงงวดละ 1,500 บาท ต้องผ่อนหนี้และดูแลบ้านเอง|You now own a home. Working expenses fall by ฿1,500 per round. Repayments and repairs are up to you.'],
+ ['เช่าต่อ เก็บเงินไว้|Keep renting',{finance:1,joy:3},'คุณเก็บเงินก้อนไว้และย้ายที่อยู่ได้สะดวก|You keep your cash and the freedom to move.'],{when:s=>s.cash>=20000&&s.pay>=15000&&!s.property,weight:()=>10})
+card('maintenance',27,95,'home','หลังคารั่ว|A leaking roof','ฝนตกหนักจนน้ำซึมลงผนัง ช่างเสนอราคาซ่อม 4,000 บาท|Rain is seeping into the walls. A roofer quotes ฿4,000.',
+ ['ซ่อมทั้งจุด|Fix the leak',{cash:-4000,joy:5},'ฝนเข้าบ้านไม่ได้อีก มูลค่าบ้านยังเท่าเดิม|Your home stays dry and retains its value.'],
+ ['อุดรอยรั่วชั่วคราว|Patch it for now',{cash:-500,property:-6000,hp:-3},'ประหยัดเงินวันนี้ แต่ผนังที่เสียหายทำให้ราคาประเมินบ้านลดลง|You spend less now. Wall damage lowers the value of your home.'],{when:s=>!!s.property,weight:()=>6})
+card('downsizing',60,95,'home', 'ย้ายบ้านหลังเกษียณ|Moving after retirement','มีคนเสนอซื้อบ้านตามราคาประเมิน หากขายแล้วหนี้ที่ยังผ่อนอยู่จะไม่หายไป|A buyer offers the assessed value of your home. Selling will not erase outstanding loans.',
+ ['ขายแล้วย้ายไปอยู่ใกล้ครอบครัว|Sell and move closer to family',s=>({cash:s.property,property:-s.property,ties:6}), 'คุณเปลี่ยนบ้านเป็นเงินสด ทรัพย์สินสุทธิเท่าเดิมก่อนคิดงบประจำงวด|You turn your home into cash. The sale itself leaves net worth unchanged.'],
+ ['อยู่บ้านเดิม|Stay in your home',{joy:7,hp:3},'คุณยังอยู่ใกล้เพื่อนบ้านและเก็บบ้านไว้เป็นทรัพย์สิน|You keep your home and stay near familiar neighbours.'],{when:s=>!!s.property,weight:()=>6})
+card('renthelp',20,56,'civic','ห้องเช่าราคาประหยัด|Affordable housing','ชุมชนเปิดรับสมัครห้องเช่าราคาประหยัด แต่ต้องไปยื่นเอกสารในวันทำงาน|An affordable housing scheme requires an in-person application on a workday.',
+ ['ลางานไปยื่นเอง|Take time off to apply',{hp:-4,savings:3000},'คุณได้ห้องในโครงการและเก็บส่วนต่างค่าเช่าไว้เป็นเงินออม|You get a room and put the rent difference into savings.'],
+ ['แชร์ค่าเช่ากับเพื่อน|Share rent with a friend',{ties:6,savings:1600,joy:-2},'คุณแบ่งค่าใช้จ่ายกันได้ แต่มีพื้นที่ส่วนตัวน้อยลง|Rent is easier to manage, though you have less privacy.'],{when:s=>!s.property&&s.cash<20000,weight:()=>5})

@@ -4,13 +4,33 @@ const get=(key,otherwise)=>{try{return JSON.parse(localStorage.getItem('siam.'+k
 const put=(key,data)=>{try{localStorage.setItem('siam.'+key,JSON.stringify(data));return true}catch{return false}}
 let en=get('en',false), sound=get('sound',true), share=get('share',false)
 const mix=get('mix',{music:48,effects:65})
-let screen='menu',draft,s=get('run',null),lastTime=performance.now(),saveOK=true
+const slots=['run','run2','run3']
+let slot=Math.max(0,slots.indexOf(get('slot','run')))
+function readSlot(i){
+  const state=get(slots[i],null)
+  if(!state?.person||!Array.isArray(state.history))return null
+  state.property??=0
+  return state
+}
+function slotPicker(){
+  const cards=slots.map((key,i)=>{
+    const life=readSlot(i),selected=slot===i
+    const info=life?safe(life.person.name)+' · '+ageLabel(life.age):t('ว่าง|Empty')
+    const detail=life?(life.phase==='end'?t('จบแล้ว|Completed'):t('กำลังเล่น|In progress'))+' · '+money(net(life)):t('เริ่มชีวิตใหม่ที่นี่|Available for a new life')
+    return '<button data-do="slot:'+i+'" aria-pressed="'+selected+'" class="slot '+(selected?'selected':'')+'">'+
+      '<b>'+(i+1)+'</b>'+(life?portrait(life):icon('book'))+'<span>'+info+small(detail)+'</small></span></button>'
+  })
+  return heading('Re:Birth Siam',t('เลือกช่องบันทึก|Choose a save slot'))+
+    '<p>'+t('สลับช่องได้โดยเก็บชีวิตเดิมไว้ในเบราว์เซอร์นี้|Switch slots to keep separate lives in this browser.')+'</p>'+cards.join('')
+}
+let screen='menu',draft,s=readSlot(slot),lastTime=performance.now(),saveOK=true
 const t=pair=>String(pair??'').split('|')[en?1:0]??pair
 const safe=text=>String(text).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')
 const num=n=>n.toLocaleString('en-US')
 const money=n=>'฿'+num(n)
 const signed=n=>(n>0?'+':'')+num(n)
 const iconPaths={
+  full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   create:'M4 16 16 4l4 4L8 20H4zM13 7l4 4',
   random:'M4 4h16v16H4zM8 8h.3m7.7 0h.3M12 12h.3M8 16h.3m7.7 0h.3',
   resume:'M5 3v18l15-9z',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
@@ -34,7 +54,7 @@ const row=(a,b,cls='line')=>'<div class="'+cls+'"><span>'+a+'</span><b>'+b+'</b>
 const small=a=>'<small>'+a+'</small>'
 const heading=(tag,title)=>'<div class="eyebrow">'+tag+'</div><h2>'+title+'</h2>'
 const badge=text=>'<span class="badge">'+text+'</span>'
-const cashKeys=['cash','savings','loan','debt','net','pay']
+const cashKeys=['cash','savings','loan','debt','property','net','pay']
 const fmt=(key,value)=>cashKeys.includes(key)?money(value):num(value)
 const effect=(key,n)=>'<span class="change '+((n>0)!==['loan','debt'].includes(key)?'gain':'loss')+'">'+t(labels[key])+' '+signed(n)+'</span>'
 function changes(data){
@@ -46,7 +66,8 @@ function occupation(){
   return s.job?t(jobs[s.job][0]):s.age<6?t('วัยเด็ก|Childhood'):s.age<18?t('นักเรียน|Student'):t('กำลังหางาน|Looking for work')
 }
 function toolbar(){
-  return '<nav>'+button('lang',en?'ไทย':'EN','tool','globe')+
+  const full=document.fullscreenEnabled&&screen==='menu'?tiny('full','เต็มจอ|Full screen','full'):''
+  return '<nav>'+full+button('lang',en?'ไทย':'EN','tool','globe')+
     tiny('sound',sound?'ปิดเสียง|Mute':'เปิดเสียง|Enable sound',sound?'sound':'mute')+
     tiny('help','วิธีเล่น|How to play','info')+(screen==='menu'?'':tiny('home','เมนูหลัก|Main menu','home'))+'</nav>'
 }
@@ -62,6 +83,7 @@ function menu(){
     button('create','สร้างตัวละครเอง|Create a character','gold','create')+
     button('random','สุ่มตัวละคร|Random life','teal','random')+
     button('resume',canContinue?'เล่นต่อ|Continue':s?'สรุปชีวิตล่าสุด|Last life':'เล่นต่อ|Continue','','resume',s?'':'disabled')+
+    button('slots',t('ช่องบันทึก |Save slot ')+(slot+1)+' / 3','slots','book')+
     (s?small(safe(s.person.name)+'　'+ageLabel(s.age)+'　'+occupation()):'')+'</div></section>'
 }
 function privacy(){
@@ -132,7 +154,7 @@ function result(){
     button('next',s.cause?'ดูสรุปชีวิต|See life summary':'ไปต่อ|Continue','gold','resume')+'</div>'
 }
 function stats(end=false){
-  const p=s.person, financial=['cash','savings','debt','loan'], values=arr=>arr.map(k=>row(t(labels[k]),fmt(k,s[k]))).join('')
+  const p=s.person, financial=['cash','savings',...(s.property?['property']:[]),'debt','loan'], values=arr=>arr.map(k=>row(t(labels[k]),fmt(k,s[k]))).join('')
   const role=end&&s.career?t(jobs[s.career][0]):occupation()
   const family=t(['โสด|Single','มีคู่|Dating','แต่งงาน|Married'][s.relationship])+(s.children?t(' มีลูก| · Parent'):'')
   return heading(ageLabel(s.age)+'　'+safe(p.name),t(end?'สรุปชีวิต|Life summary':'สถานะตัวละคร|Character status'))+
@@ -157,7 +179,7 @@ function soundSettings(){
 }
 function modal(id){
   const content={
-    stats:()=>stats(),history:historyView,
+    stats:()=>stats(),history:historyView,slots:slotPicker,
     replace:()=>heading(t('เริ่มใหม่|New life'),t('เริ่มชีวิตใหม่แทนรอบเดิมหรือไม่?|Replace your current life?'))+'<p>'+t('ความคืบหน้ารอบนี้จะถูกแทนที่|Your current save will be replaced.')+'</p><div class="actions">'+button('close','ยกเลิก|Cancel')+button('confirm','เริ่มชีวิตใหม่|Start over','gold')+'</div>',
     help:()=>heading('Re:Birth Siam',t('วิธีเล่น|How to play'))+soundSettings()+[
       'สร้างตัวละครหรือกดสุ่มเพื่อเริ่มทันที ตัวละครจะข้ามปีไปยังเหตุการณ์สำคัญ|Create a character or randomise to begin. Time skips between significant events.',
@@ -178,7 +200,7 @@ function track(){
   lastTime=now
 }
 function save(){
-  saveOK=put('run',s)
+  saveOK=put(slots[slot],s)
 }
 function draw(){
   document.documentElement.lang=en?'en':'th'
@@ -194,7 +216,7 @@ function draw(){
 let pending
 function begin(p){
   draft=p
-  if(s&&s.phase!=='end'){pending=p;return modal('replace')}
+  if(s){pending=p;return modal('replace')}
   start(p)
 }
 function start(p){
@@ -215,10 +237,18 @@ function action(id){
   if(id==='sound'){sound=!sound;put('sound',sound)}
   music.play(sound,mix)
   if(!['choose','next','confirm','start','random'].includes(kind))music.cue(kind)
-  if(['help','privacy','stats','history'].includes(id))return modal(id)
+  if(['help','privacy','stats','history','slots'].includes(id))return modal(id)
   if(dialog.open)dialog.close()
   switch(kind){
     case 'close':return
+    case 'full':
+      if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
+      else document.documentElement.requestFullscreen().catch(()=>{})
+      return
+    case 'slot':
+      slot=i;put('slot',slots[i]);s=readSlot(i)
+      if(s)screen='play'
+      break
     case 'confirm':return start(pending)
     case 'home':if(screen==='play')save();screen='menu';break
     case 'create':draft={name:'',gender:2,look:1,tier:2,traits:[]};screen='create';break
@@ -278,3 +308,5 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',()=>{if(screen==='play'){track();save()}})
 draw()
 records.flush()
+if(location.hostname==='nox834.github.io'&&'serviceWorker' in navigator)
+  navigator.serviceWorker.register('./sw.js').catch(()=>{})
