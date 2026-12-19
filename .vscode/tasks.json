@@ -39,7 +39,7 @@
       "args": [
         "-NoProfile",
         "-Command",
-        "$runtime=\"$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node\"; if(Test-Path \"$runtime/bin/node.exe\"){$env:PATH=\"$runtime/bin;$env:PATH\";$env:NODE_PATH=\"$runtime/node_modules\"}; foreach($file in 'build.mjs','tests/api.mjs','tests/audio.cjs','tests/runs.cjs','tests/ui.cjs','tests/release.cjs'){node $file; if($LASTEXITCODE -ne 0){exit 1}}"
+        "$runtime=\"$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node\"; if(Test-Path \"$runtime/bin/node.exe\"){$env:PATH=\"$runtime/bin;$env:PATH\";$env:NODE_PATH=\"$runtime/node_modules\"}; foreach($file in 'build.mjs','tests/api.mjs','tests/audio.cjs','tests/paths.cjs','tests/runs.cjs','tests/ui.cjs','tests/release.cjs'){node $file; if($LASTEXITCODE -ne 0){exit 1}}"
       ],
       "group": {
         "kind": "test",

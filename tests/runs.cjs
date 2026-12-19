@@ -1,6 +1,6 @@
 const {readFileSync}=require('node:fs'),assert=require('node:assert/strict')
 const load=file=>readFileSync(__dirname+'/../docs/'+file+'.js','utf8')
-const game=Function(load('rules')+'\n'+load('events')+'\nreturn {events,initial,advance,resolve,randomPerson,net,eligible}')()
+const game=Function(load('rules')+'\n'+load('events')+'\n'+load('paths')+'\nreturn {events,initial,advance,resolve,randomPerson,net,eligible}')()
 let seed=579, rng=()=> (seed=(seed*16807)%2147483647)/2147483647
 const seen=new Set(), deaths={}, rounds=3000
 let count=0,max=0,partners=0,kids=0,workers=0,scams=0
@@ -29,7 +29,7 @@ for(let i=0;i<rounds;i++){
   if(c.id==='purchase'&&idx===0)assert.equal(s.property,100000)
   if(c.id==='downsizing'&&idx===0)assert.equal(s.property,0)
   assert.equal(game.net(s),s.history.at(-1).net)
-  assert(s.history.length<50)
+  assert(s.history.length<80)
  }
  count+=s.history.length;max=Math.max(max,s.history.length)
  deaths[s.cause]=(deaths[s.cause]||0)+1

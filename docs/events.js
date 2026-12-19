@@ -6,240 +6,237 @@ function card(id,min,max,scene,title,text,a,b,extra={}){
 }
 const low=s=>s.person.tier<=1, rich=s=>s.person.tier>=3
 const working=s=>!!s.job&&s.job!=='own', follow=flag=>({follow:flag,when:s=>s.flags[flag]})
-const adult=(id,scene,...args)=>card(id,18,66,scene,...args)
+const adult=(id,scene,...args)=>card(id,18,59,scene,...args)
 const any=(id,scene,...args)=>card(id,10,110,scene,...args)
 
-card('lunch',6,13,'school','เงินทอนมื้อเที่ยง|Lunch money','เหลือค่าขนม 30 บาทก่อนกลับบ้าน|There’s ฿30 left from your lunch money.',
+card('lunch',6,13,'school','เงินทอนมื้อเที่ยง|Lunch money','คุณเหลือค่าขนม 30 บาทหลังมื้อเที่ยง เพื่อนที่เพิ่งย้ายมาไม่ได้กินอะไรเพราะลืมกระเป๋าตังค์ คุณตั้งใจจะเก็บเงินก้อนนี้ไว้ซื้อของในงานโรงเรียน|You have ฿30 left for the school fair. A new classmate forgot their wallet and has not eaten.',
  ['หยอดกระปุก|Save it',{savings:30,finance:1},'เงินก้อนแรกในกระปุกทำให้เริ่มรู้จักการออม|Your first savings teach you about budgeting.'],
  ['แบ่งขนมกับเพื่อน|Share a snack',{joy:5,ties:5},'คุณได้รู้จักเพื่อนใหม่ที่โต๊ะข้าง ๆ|You make a friend at the next table.'])
-card('device',6,17,'home','มือถือเครื่องเดียว|One phone to share','ครูส่งการบ้านทางออนไลน์ แต่ที่บ้านมีมือถือเครื่องเดียว|Homework is online, but your family shares one phone.',
+card('device',6,17,'home','มือถือเครื่องเดียว|One phone to share','ครูให้ถ่ายคลิปส่งในกลุ่มห้องก่อนสองทุ่ม มือถือเครื่องเดียวอยู่กับคนที่บ้านซึ่งกลับดึก ห้องสมุดยังเปิดอีกหนึ่งชั่วโมง แต่ถ้าอยู่ต่อคุณต้องกลับเอง|A video is due in the class chat by eight. The family phone is at work. The library is open for an hour but you would have to find your own way home.',
  ['ใช้คอมที่ห้องสมุด|Use the library PC',{skill:1,hp:-3},'ส่งงานทัน แต่กลับบ้านเย็นขึ้น|You finish your work but get home late.'],
  ['จับคู่กับเพื่อน|Team up',{ties:7,joy:2},'เพื่อนช่วยแชร์อุปกรณ์ คุณช่วยสรุปบทเรียน|A classmate shares a device. You share your notes.'],{when:low,weight:()=>5})
-card('teacher',6,15,'school','ตัวแทนห้อง|Class representative','ครูอยากได้คนช่วยจัดงานกีฬาสี|Your teacher needs help planning sports day.',
+card('teacher',6,15,'school','ตัวแทนห้อง|Class representative','วันกีฬาสีใกล้เข้ามา คนที่ตามเก็บเงินค่าชุดต้องทวงเพื่อนที่ยังไม่ได้จ่าย ส่วนทีมทำป้ายต้องอยู่ช่วยกันจนเย็น คุณอยากรับหน้าที่ไหน|Sports day needs someone to chase unpaid uniform contributions. The banner group stays late instead. Which role will you take?',
  ['รับหน้าที่ประสานงาน|Coordinate the teams',{ties:9,hp:-3},'ได้ฝึกคุยกับคนที่ไม่คุ้นเคย|You learn to work with strangers.'],
  ['ทำป้ายเชียร์|Paint the banners',{skill:1,joy:3},'ป้ายของคุณถูกนำไปใช้จริง|Your design makes it to the field.'])
-card('camp',6,17,'school','ค่ายปิดเทอม|School break','ที่บ้านมีงบส่งไปเรียนพิเศษช่วงปิดเทอม|Your family can pay for a holiday course.',
+card('camp',6,17,'school','ค่ายปิดเทอม|School break','ที่บ้านกันเงินปิดเทอมให้เลือกอย่างเดียว ครูภาษามาสอนตัวต่อตัวได้ตอนเช้า ส่วนค่ายกีฬาของจังหวัดต้องไปค้างคืน เพื่อนสนิทสมัครไว้แล้ว|The holiday budget covers morning language tutoring or a residential sports camp. Your best friend has already signed up for camp.',
  ['เรียนภาษาต่างประเทศ|Study a language',{skill:2,ties:5},'คุณมีโอกาสฝึกกับครูตัวต่อตัว|One-to-one lessons give you a head start.'],
  ['เข้าค่ายกีฬา|Join a sports camp',{hp:9,joy:6},'ได้ทั้งความแข็งแรงและเวลาพักจากตำรา|Training gives you strength and a break from books.'],{when:rich,weight:()=>4})
-card('uniform',6,15,'home','ชุดนักเรียน|School uniform','เสื้อเทอมก่อนเริ่มคับ ชุดใหม่ราคา 450 บาท|You have outgrown your ฿450 uniform.',
+card('uniform',6,15,'home','ชุดนักเรียน|School uniform','ต้องใส่ชุดนักเรียนไปถ่ายรูปหมู่วันศุกร์ ตัวเก่าติดกระดุมไม่ลง รุ่นพี่มีเสื้อให้แต่ต้องแกะชื่อที่ปักไว้ ร้านหน้าตลาดขายใหม่พร้อมปักชื่อ 450 บาท|Your shirt no longer buttons for Friday’s photo. A hand-me-down has an embroidered name to unpick. A new one with your name costs ฿450.',
  ['รับชุดส่งต่อ|Use a hand-me-down',{ties:4,savings:100},'ครอบครัวแบ่งเงินที่ประหยัดได้ให้คุณเก็บ|Your family puts part of the savings aside for you.'],
  ['ซื้อชุดใหม่|Buy a new one',{cash:-450,joy:6},'ใส่สบายขึ้น แต่เงินที่บ้านเหลือน้อยลง|It fits better, but the household has less cash.'],{when:s=>s.cash>=450})
-card('cousin',6,17,'shop','ตลาดนัดวันหยุด|Weekend market','ญาติชวนไปช่วยขายของหนึ่งวัน|A relative needs help at a market stall.',
+card('cousin',6,17,'shop','ตลาดนัดวันหยุด|Weekend market','ญาติขายไก่ทอดที่ตลาดนัด คนช่วยคิดเงินขอลา เขาให้ 250 บาทถ้าคุณไปช่วยตั้งแต่เช้าถึงบ่าย แต่วันจันทร์มีสอบและคุณยังอ่านไม่จบ|A relative needs a cashier at the fried chicken stall for ฿250. You still have a chapter left for Monday’s test.',
  ['ช่วยขาย|Work at the stall',{cash:250,side:1,hp:-4},'คุณเริ่มคิดเงินและทอนเงินได้คล่อง|You learn to handle change quickly.'],
  ['พักอยู่บ้าน|Stay home',{joy:4,hp:4},'วันว่างช่วยให้มีแรงไปโรงเรียน|A free day gives you energy for school.'])
-card('travel',7,17,'city','ทางไปโรงเรียน|School commute','รถประจำทางลดเที่ยว ช่วงเช้าแออัดกว่าเดิม|Fewer buses mean a crowded commute.',
+card('travel',7,17,'city','ทางไปโรงเรียน|School commute','รถสองแถวเที่ยวที่เคยนั่งถูกตัดออก ถ้าไปรอบก่อนต้องตื่นเร็วขึ้นสี่สิบนาที บ้านเพื่อนผ่านทางนี้แต่เขาขอให้ที่บ้านคุณช่วยรับกลับบางวันด้วย|Your usual songthaew was cut. The earlier one costs forty minutes of sleep. A friend’s family can drive if yours handles some return trips.',
  ['ออกเช้าขึ้น|Leave earlier',{hp:-4,trust:5},'คุณไปทันเข้าแถวแต่ได้นอนน้อยลง|You arrive on time but lose sleep.'],
  ['ผลัดกันติดรถเพื่อน|Share rides',{ties:5,joy:3},'หลายบ้านช่วยแบ่งการเดินทาง|Several families start sharing rides.'])
-card('exam',12,19,'school','ข้อสอบหลุด|Leaked test','มีคนส่งรูปข้อสอบเข้ากลุ่มห้องก่อนวันสอบ|A copy of tomorrow’s test appears in the class chat.',
+card('exam',12,17,'school','ข้อสอบหลุด|Leaked test','ก่อนสอบคณิตคืนเดียว เพื่อนส่งรูปกระดาษที่มีตราโรงเรียนพร้อมเฉลยมาในกลุ่ม แล้วลบข้อความทิ้ง คุณยังมีไฟล์อยู่ ถ้าครูเปลี่ยนข้อสอบทั้งห้องต้องสอบใหม่|A maths paper bearing the school seal appears in the class chat and is deleted. You still have a copy. Reporting it could mean a replacement exam for everyone.',
  ['แจ้งครูเป็นการส่วนตัว|Tell the teacher',{trust:9,ties:-3},'ครูเปลี่ยนข้อสอบ เพื่อนบางคนไม่พอใจ|The teacher replaces the test. Some classmates resent it.'],
  ['เปิดดูคำตอบ|Read the answers',{joy:3,trust:-8,flag:'exam'},'คุณรู้สึกโล่งใจ แต่โรงเรียนเริ่มตรวจสอบ|You feel relieved until the school starts an inquiry.'])
-card('exam2',13,30,'school','ผลสอบถูกระงับ|Results withheld','โรงเรียนนัดคุยเรื่องข้อสอบที่หลุดในกลุ่ม|The school calls you in about the leaked test.',
+card('exam2',12,17,'school','ผลสอบถูกระงับ|Results withheld','ครูระงับคะแนนทั้งกลุ่ม นัดสอบซ่อมวันเดียวกับกำหนดส่งใบสมัครค่าย ถ้าเลื่อนไปอีกรอบคุณจะไม่มีคะแนนแนบใบสมัคร|Scores are on hold. A resit falls on the camp application deadline. A later sitting leaves you without a transcript.',
  ['ยอมสอบใหม่|Retake the test',{hp:-4,trust:5,skill:1},'การเตรียมตัวใหม่ทำให้คุณเข้าใจเนื้อหา|Studying again helps the material stick.'],
  ['ขอเลื่อนการสอบ|Postpone it',{joy:-5,trust:-4},'กำหนดส่งผลการเรียนผ่านไปก่อน|You miss the deadline for your transcript.'],follow('exam'))
-card('course',13,20,'school','เส้นทางหลังเรียนจบ|After school','งานเปิดบ้านมีทั้งสายอาชีพและสายสามัญ|An open day showcases vocational and academic routes.',
- ['เลือกสายอาชีพ|Vocational track',{skill:2,side:1},'ได้ลองจับเครื่องมือจริงและเริ่มรับงานเล็ก ๆ|Hands-on training leads to small paid jobs.'],
- ['เลือกสายสามัญ|Academic track',{skill:1,finance:1,ties:4},'ชมรมช่วยให้รู้จักรุ่นพี่และฝึกวางแผน|A club introduces you to mentors and planning.'],{weight:()=>5})
-card('tuition',16,24,'school','ทุนเรียนต่อ|Tuition gap','ค่าเรียนส่วนที่ขาดคือ 12,000 บาท|You are ฿12,000 short of tuition.',
+card('tuition',19,22,'school','ทุนเรียนต่อ|Tuition gap','สาขาที่คุณเรียนเปิดอบรมกับสถานประกอบการช่วงปิดเทอม ค่าเรียนส่วนที่ยังขาด 12,000 บาท ถ้าไม่ลงอบรม ร้านใกล้บ้านรับผู้ช่วยชั่วคราวให้ 4,000 บาท|A holiday industry course needs another ฿12,000. A local shop offers ฿4,000 for temporary work during the same break.',
  ['กู้เรียน|Take a study loan',{debt:12000,skill:3},'เงินจ่ายตรงให้สถาบัน คุณมีทักษะเพิ่มพร้อมภาระผ่อน|The school receives the loan. You gain skills and a repayment obligation.'],
- ['ฝึกงานรับค่าจ้าง|Paid apprenticeship',{cash:4000,skill:1,hp:-5},'คุณได้เงินเร็วขึ้นแต่มีเวลาฝึกในห้องเรียนน้อย|You earn now but spend less time in class.'],{when:s=>s.cash<12000,weight:()=>4})
-card('tutor',12,23,'school','เพื่อนชวนติว|Study group','ทุกเย็นวันศุกร์มีห้องว่างให้ใช้ติว|There’s a study room available on Fridays.',
+ ['ฝึกงานรับค่าจ้าง|Paid apprenticeship',{cash:4000,skill:1,hp:-5},'คุณได้เงินเร็วขึ้นแต่มีเวลาฝึกในห้องเรียนน้อย|You earn now but spend less time in class.'],{when:s=>s.flags.further&&!s.flags.graduate&&s.cash<12000,weight:()=>4})
+card('tutor',12,17,'school','เพื่อนชวนติว|Study group','เพื่อนที่ขาดเรียนไปช่วยงานบ้านขอให้คุณติวในห้องว่างทุกวันศุกร์ เวลานั้นตรงกับรอบซ้อมวงดนตรีรอบเดียวก่อนงานโรงเรียน|A classmate who missed lessons for family work needs Friday tutoring. That is your band’s only practice before the school fair.',
  ['ติวให้เพื่อน|Tutor a classmate',{ties:8,skill:1},'การอธิบายช่วยให้จำได้ดีขึ้น|Teaching reinforces what you know.'],
  ['ซ้อมดนตรี|Practise music',{joy:7,side:1},'คุณเริ่มมีทักษะที่ต่อยอดเป็นงานเสริมได้|You develop a skill that could earn extra money.'])
-card('scholar',12,22,'school','ทุนที่ต้องเดินทาง|Scholarship interview','มีทุนเรียนฟรี แต่ต้องเดินทางไปสอบไกล|A scholarship interview is several hours away.',
+card('scholar',12,17,'school','ทุนที่ต้องเดินทาง|Scholarship interview','ทุนอบรมปิดเทอมออกค่าเรียนให้ทั้งหมด แต่สนามสอบอยู่ห่างไปสองอำเภอ ค่ารถไปกลับ 300 บาท ครูพอช่วยขอสัมภาษณ์ทางไกลได้แต่ยังไม่รู้ว่าจะทันปิดรับไหม|A holiday course is funded, but the selection test is two districts away. Travel costs ฿300. Your teacher can request a remote interview before the deadline.',
  ['นั่งรถไปสอบ|Travel to the exam',{cash:-300,skill:2,hp:-3},'คุณได้เข้าร่วมโครงการอบรมของโรงเรียน|You get into a school training programme.'],
  ['ขอสัมภาษณ์ทางไกล|Ask to join remotely',{trust:4,ties:3},'ครูช่วยประสานและมีนักเรียนอีกหลายคนได้ใช้ช่องทางนี้|The teacher arranges remote interviews for other students too.'],{when:s=>s.cash>=300})
 
-adult('overtime','city','งานล่วงเวลา|Overtime','งานคืนนี้มีค่าตอบแทนเพิ่ม 800 บาท แต่ต้องอยู่จนรถเที่ยวสุดท้าย|Stay until the last bus for an extra ฿800?',
- ['รับงานเพิ่ม|Work late',{cash:800,hp:-10},'คุณได้เงินเพิ่มแต่เสียเวลานอน|You earn more and lose sleep.'],
+adult('overtime','city','งานล่วงเวลา|Overtime','ของล็อตใหญ่เข้าก่อนเลิกงาน หัวหน้าขอคนอยู่ตรวจนับต่อถึงสี่ทุ่ม เพิ่มให้ 800 บาท รถเที่ยวสุดท้ายออกสี่ทุ่มสิบ ถ้าช้าไปนิดเดียวต้องหาทางกลับเอง|A delivery arrives at closing. Counting stock until ten pays ฿800 extra. The last bus leaves ten minutes later. Any delay means finding your own ride.',
+ ['อยู่ตรวจนับจนสี่ทุ่ม|Work late',{cash:800,hp:-5,next:'overtimeCall'},'คุณได้เงินเพิ่มแต่เสียเวลานอน|You earn more and lose sleep.'],
  ['กลับไปพักผ่อน|Rest at home',{hp:10,joy:5},'คุณพักได้เต็มที่ก่อนเริ่มงานใหม่|You start the next day refreshed.'],{when:working,weight:()=>3})
-adult('referral','office','คนรู้จักในบริษัท|An inside contact','ญาติเสนอฝากชื่อคุณให้หัวหน้าฝ่ายบุคคล|A relative offers to put in a word with HR.',
+adult('referral','office','คนรู้จักในบริษัท|An inside contact','บริษัทเปิดรับคนเพิ่มแต่ประกาศแค่ในกลุ่มพนักงาน ญาติส่งเบอร์หัวหน้าฝ่ายบุคคลมาให้ บอกว่าฝากชื่อได้ก่อนเปิดรับทั่วไป ส่วนคนอื่นต้องรอยื่นผลงานสิ้นเดือน|A vacancy is still internal. A relative can put your name on HR’s desk before public applications open at month end.',
  ['ขอให้ช่วยแนะนำ|Use the referral',{ties:8,trust:-4,flag:'favor'},'คุณได้เข้าถึงคนตัดสินใจ และมีคนรอให้คุณตอบแทน|You meet the decision maker. A favour is now owed.'],
  ['ส่งผลงานตามขั้นตอน|Submit a portfolio',{skill:1,trust:6},'ใช้เวลานานกว่า แต่ได้ผลงานไว้ยื่นครั้งต่อไป|It takes longer, but the portfolio is yours to keep.'],{when:s=>s.ties>=30||rich(s),weight:()=>4})
-adult('favor','office','คำขอคืนบุญคุณ|A favour called in','คนที่เคยช่วยคุณขอให้รับคนรู้จักเข้าทีมโดยข้ามการคัดเลือก|Your contact wants a friend hired without an interview.',
+adult('favor','office','คำขอคืนบุญคุณ|A favour called in','คนที่เคยช่วยฝากชื่ออยากให้คุณดันหลานเข้าทีมก่อนเปิดรับสมัคร เพื่อนร่วมงานเตรียมผลงานมาหลายเดือนเพื่อรอที่ว่างเดียวกัน|Your contact wants a nephew shortlisted early. A colleague has spent months preparing for this same opening.',
  ['ช่วยตามที่ขอ|Return the favour',{ties:8,trust:-18,joy:-6},'ทีมเริ่มไม่เชื่อมั่นในวิธีคัดเลือกคน|The team loses faith in the hiring process.'],
  ['ขอให้สมัครตามปกติ|Insist on interviews',{ties:-8,trust:12},'คุณเสียคนสนับสนุน แต่ทีมเห็นว่าทุกคนมีโอกาส|You lose a backer but keep the process open.'],follow('favor'))
-adult('layoff','office','ประกาศลดคน|Layoffs','บริษัทเลิกจ้างพนักงานหลายฝ่าย รวมถึงคุณ|Your department is cut. You lose your job.',
- ['รับเงินชดเชย|Take severance',{cash:18000,job:'',pay:0,joy:-12},'เงินก้อนช่วยประคองชีวิตระหว่างหางาน|The payout buys time while you look for work.'],
+adult('layoff','office','ประกาศลดคน|Layoffs','บริษัทเสียลูกค้ารายใหญ่ ชื่อคุณอยู่ในกลุ่มที่ต้องออก ฝ่ายบุคคลเสนอสองแพ็กเกจช่วยเหลือ เงินก้อน 18,000 บาท หรือ 6,000 บาทพร้อมเรียนหลักสูตรเปลี่ยนสายเต็มเวลา|A client cancels and your position is cut. The company offers ฿18,000 or ฿6,000 with a full-time retraining course.',
+ ['รับเงินก้อน 18,000 บาท|Take severance',{cash:18000,job:'',pay:0,joy:-12},'เงินก้อนช่วยประคองชีวิตระหว่างหางาน|The payout buys time while you look for work.'],
  ['เลือกอบรมเปลี่ยนสาย|Take retraining',{cash:6000,skill:2,job:'',pay:0,joy:-6},'รายรับหยุดลง แต่คุณมีคุณสมบัติสมัครงานเพิ่ม|Your income stops, but more jobs are within reach.'],{when:working,weight:()=>3})
-adult('deposit','city','งานที่ให้จ่ายก่อน|Pay to get hired','ข้อความรับสมัครงานขอค่ามัดจำก่อนเริ่ม 1,500 บาท|A recruiter asks for ฿1,500 before you can start.',
+adult('deposit','city','งานที่ให้จ่ายก่อน|Pay to get hired','คนในกลุ่มหางานส่งโลโก้บริษัทกับรูปบัตรพนักงานมาให้ บอกว่ารับคนแพ็กของวันละ 650 บาท ขอค่ามัดจำชุด 1,500 บาทภายในคืนนี้ เบอร์ในประกาศต่างจากเบอร์สำนักงานใหญ่|A recruiter shows an ID and offers ฿650 a day packing orders. A ฿1,500 uniform deposit is due tonight. The number differs from the head office listing.',
  ['จ่ายเพื่อจองสิทธิ์|Pay the deposit',{cash:-1500,joy:-9},'ผู้ติดต่อหายไปและไม่ได้งานตามที่เสนอ|The recruiter disappears. There was no job.'],
  ['ตรวจสอบกับบริษัท|Check with the company',{finance:1,trust:3},'บริษัทแจ้งว่าไม่มีตำแหน่งนี้|The company confirms the listing was fake.'],{weight:s=>s.job?1:4})
-adult('photo','office','รูปติดใบสมัคร|Application photo','บริษัทขอรูปแม้เป็นงานที่ไม่ต้องพบลูกค้า|A back-office job still asks for a photo.',
+adult('photo','office','รูปติดใบสมัคร|Application photo','งานคีย์ข้อมูลหลังร้านขอรูปเต็มตัวก่อนดูประวัติ อีกบริษัทไม่ขอรูปแต่ให้สอบพิมพ์งานที่สำนักงาน เสียเวลาเดินทางไปกลับครึ่งวัน|A data-entry firm wants a full-length photo before reading your CV. Another runs a typing test half a day’s travel away.',
  ['ยื่นใบสมัครพร้อมรูป|Send the photo',s=>({ties:2+s.person.look*3,joy:s.person.look===0?-3:2}),'ผู้คัดเลือกให้ความสำคัญกับภาพลักษณ์ คุณเห็นว่าโอกาสไม่ได้ขึ้นกับฝีมืออย่างเดียว|The recruiter favours appearance. Skills are only part of the decision.'],
  ['เลือกที่ใช้แบบทดสอบ|Choose a skills test',{skill:1,trust:5},'คุณได้แสดงความสามารถผ่านงานจริง|You get to show what you can do.'],{weight:()=>3})
-adult('perform','shop','งานพิธีกร|Hosting a local fair','ผู้จัดงานเปิดรับทั้งคนหน้าเวทีและทีมจัดฉาก|The local fair needs hosts and stage crew.',
+adult('perform','shop','งานพิธีกร|Hosting a local fair','งานประจำปีที่ตลาดรับพิธีกรกับคนจัดเวที คนหน้าเวทีต้องส่งรูปให้ผู้จัดตีราคา ส่วนหลังเวทีได้แน่ ๆ 1,500 บาทแต่ต้องอยู่รื้อของถึงดึก|Market fair hosts are quoted a fee after sending a photo. Stagehands earn a guaranteed ฿1,500 but stay late to dismantle the stage.',
  ['สมัครพิธีกร|Host the fair',s=>({cash:900+300*s.person.look,ties:7}), 'ผู้จัดคิดค่าตัวจากภาพลักษณ์และให้คุณรู้จักผู้ค้า|The organiser bases the fee on presentation. You meet local vendors.'],
  ['ทำงานหลังเวที|Join the crew',{cash:1500,skill:1,hp:-4},'คุณได้ฝึกแก้ปัญหาหน้างาน|You learn to improvise under pressure.'])
-adult('rent','home','ค่าเช่าขึ้น|Rent increase','เจ้าของห้องแจ้งขึ้นค่าเช่าในงวดหน้า|Your landlord is raising the rent.',
+adult('rent','home','ค่าเช่าขึ้น|Rent increase','สัญญาเช่ากำลังหมด เจ้าของขอเก็บเพิ่ม 2,500 บาทสำหรับงวดถัดไป ห้องราคาเดิมที่หาได้อยู่อีกฝั่งเมือง ค่าขนของ 900 บาท ต้องนั่งรถเพิ่มเที่ยวละสี่สิบนาที|The landlord wants ฿2,500 more next period. A room across town costs the old rent plus ฿900 to move and forty more minutes each way.',
  ['ย้ายไปไกลขึ้น|Move farther out',{cash:-900,hp:-6},'ค่าขนย้ายไม่แพง แต่เดินทางเหนื่อยกว่าเดิม|Moving costs less, but the commute wears you out.'],
- ['อยู่ต่อใกล้งาน|Stay near work',{cash:-2500,joy:4},'คุณจ่ายเพิ่มเพื่อรักษาเวลาเดินทาง|You pay more to keep a short commute.'],{when:s=>!s.property,weight:s=>low(s)?4:1})
-adult('bike','city','รถเสียกลางฝน|Breakdown in the rain','ค่าซ่อมรถ 3,000 บาท และคุณต้องใช้รถพรุ่งนี้|Repairs cost ฿3,000 and you need the bike tomorrow.',
+ ['อยู่ต่อใกล้งาน|Stay near work',{cash:-2500,joy:4},'คุณจ่ายเพิ่มเพื่อรักษาเวลาเดินทาง|You pay more to keep a short commute.'],{when:s=>!s.property&&!s.flags.familyRoom,weight:s=>low(s)?4:1})
+adult('bike','city','รถเสียกลางฝน|Breakdown in the rain','รถมอเตอร์ไซค์ดับกลางฝน ช่างประเมินค่าซ่อม 3,000 บาท ถ้าจ่ายหมดวันนี้เงินเผื่อฉุกเฉินจะลดลง คนรู้จักให้ยืมจ่ายร้านแต่คิดดอกทุกงวด|Your motorbike breaks down. Repairs cost ฿3,000. Paying now cuts your reserve. An informal lender offers to cover the shop bill with interest.',
  ['จ่ายค่าซ่อมทันที|Pay now',{cash:-3000},'รถกลับมาใช้งานได้โดยไม่เพิ่มหนี้|Your bike is back on the road, debt unchanged.'],
  ['กู้นอกระบบ|Borrow informally',{loan:3000,joy:-5},'คุณเก็บเงินสดไว้ แต่ต้องรับดอกเบี้ยงวดหน้า|You keep cash on hand but owe interest next round.'],{when:s=>s.cash>=3000})
-adult('borrow','home','เงินไม่พอสิ้นเดือน|A tight month','ยังขาดค่าใช้จ่ายจำเป็นอีก 2,000 บาท|You are ฿2,000 short on essentials.',
+adult('borrow','home','เงินไม่พอสิ้นเดือน|A tight month','บิลค่าไฟกับค่าเช่าครบกำหนดพร้อมกัน ยังขาด 2,000 บาท ที่ตลาดมีงานยกของกลางคืนพอปิดยอดได้แต่ต้องทำหลายคืนติด อีกทางคือกู้มาปิดบิล|Rent and electricity fall due together. You are ฿2,000 short. Several night shifts unloading goods could cover it, or you could borrow.',
  ['ขอสินเชื่อในระบบ|Apply for a bank loan',{debt:2000,joy:-3},'เจ้าหนี้จ่ายให้ผู้ขายโดยตรง ยอดหนี้เพิ่มขึ้น|The lender pays the bill directly. Your balance rises.'],
  ['รับกะกลางคืน|Cover a night shift',{hp:-10,side:1},'รายรับพอดีกับค่าใช้จ่าย แต่คุณพลาดเวลานอน|The shift covers the bill and costs you sleep.'],{when:s=>s.cash<3000,weight:()=>5})
-adult('shift','city','กะที่หายไป|Missing wages','สลิปเงินเดือนขาดค่าแรงหนึ่งกะ|One shift is missing from your payslip.',
+adult('shift','city','กะที่หายไป|Missing wages','สลิปขาดค่าแรงวันหยุด 900 บาท หัวหน้าบอกว่าเครื่องสแกนเสีย คุณมีรูปตารางเวร แต่เพื่อนอีกสามคนไม่มีหลักฐานและอยากให้ไปคุยพร้อมกัน|Your payslip is ฿900 short after a time clock failure. You have a rota photo. Three colleagues without evidence want to approach payroll together.',
  ['ขอแก้ไขพร้อมหลักฐาน|Request a correction',{cash:900,trust:6},'ฝ่ายบัญชีคืนค่าแรงและแก้ข้อมูลชั่วโมงงาน|Payroll corrects your record and pays the difference.'],
  ['รวมกลุ่มตรวจสลิป|Check with coworkers',{ties:10,joy:-3,flag:'union'},'เพื่อนร่วมงานหลายคนก็พบยอดขาด|Coworkers find similar gaps in their pay.'],{when:working})
-adult('union','office','เสียงจากพนักงาน|A collective voice','บริษัทเปิดรับตัวแทนเจรจาเรื่องค่ากะ|The company wants representatives to discuss missing pay.',
+adult('union','office','เสียงจากพนักงาน|A collective voice','ฝ่ายบุคคลยอมรับเรื่องค่ากะ แต่ให้พนักงานส่งตัวแทนคนเดียวไปคุยกับผู้จัดการ คนที่ออกหน้าอาจไม่ได้เลือกกะรอบหน้า คุณจะรับบทไหน|HR will hear one representative on missing pay. The spokesperson may lose shift priority. Which part will you take?',
  ['เป็นตัวแทนทีม|Speak for the team',{cash:900,trust:12,hp:-5},'ทุกคนได้ค่ากะคืนหลังเจรจาหลายวัน|After days of talks, everyone gets the missing pay.'],
  ['ช่วยรวบรวมข้อมูล|Organise records',{cash:900,skill:1},'เอกสารช่วยให้เพื่อนได้เงินคืนครบ|The records support a full repayment.'],follow('union'))
-adult('license','office','ใบรับรองวิชาชีพ|Professional certificate','วันสอบตรงกับวันหยุดยาว|Certification exams fall on a long weekend.',
+adult('license','office','ใบรับรองวิชาชีพ|Professional certificate','สนามสอบใบรับรองเปิดปีละรอบ ค่าสมัคร 1,200 บาท วันสอบตรงกับวันที่ญาติกลับมารวมตัวกันที่บ้าน ถ้ารอปีหน้าคุณอาจพลาดรอบประเมินงาน|The annual certificate exam costs ฿1,200 and clashes with a reunion. Waiting a year could mean missing a review cycle.',
  ['สอบใบรับรอง|Take the exam',{cash:-1200,skill:2,hp:-4},'ใบรับรองเปิดโอกาสให้สมัครงานที่ใช้ทักษะสูง|You now qualify for more skilled roles.'],
  ['พักกับครอบครัว|Spend time at home',{joy:7,hp:5},'เวลาที่ได้พักช่วยลดความเหนื่อยสะสม|Time off eases the accumulated strain.'])
-adult('gigs','shop','รายได้เสริม|A second income','มีพื้นที่ว่างในตลาดให้ลองขายของ|A stall opens up at the weekend market.',
+adult('gigs','shop','รายได้เสริม|A second income','ตลาดเปิดท้ายให้เช่าล็อกหลุดจองหนึ่งเย็น ถ้าขายคนเดียวต้องเตรียมของและเก็บร้านเอง เพื่อนมีโต๊ะพับกับรถกระบะ ยอมช่วยถ้าแบ่งกำไรกัน|A market stall opens for one evening. You can do all the prep and closing alone, or share profits with a friend who has tables and a pickup.',
  ['ทดลองขาย|Try selling',s=>({cash:1100+s.side*450,side:1,hp:-6}),'ทักษะงานเสริมช่วยเพิ่มยอดขาย|Side-job experience improves your earnings.'],
  ['ชวนเพื่อนหารต้นทุน|Split costs with a friend',{cash:800,ties:6},'คุณแบ่งทั้งความเสี่ยงและกำไร|You share both the risk and the return.'],{repeat:true})
 
-adult('vote','civic','คืนก่อนเลือกตั้ง|Election eve','มีคนเสนอเงินแลกกับคำสัญญาว่าจะเลือกผู้สมัครคนหนึ่ง|Someone offers money in return for a promised vote.',
+adult('vote','civic','คืนก่อนเลือกตั้ง|Election eve','ก่อนวันเลือกตั้งท้องถิ่น คนคุ้นหน้าที่เคยประสานงานน้ำท่วมแวะมาฝากซอง 800 บาท บอกว่าเป็นค่าน้ำมัน แล้วขอให้ช่วยรับปากเรื่องเบอร์ที่คนในบ้านจะเลือก|Before a local election a familiar flood volunteer offers ฿800 for fuel and asks for a promise about your household’s vote.',
  ['ปฏิเสธเงิน|Decline the money',{trust:9,joy:3},'คุณเก็บการตัดสินใจไว้กับตัวเอง|You keep your decision independent.'],
  ['รับเงิน|Accept it',{cash:800,trust:-12,flag:'vote'},'คุณได้ค่าใช้จ่ายระยะสั้น คนเสนอเงินเริ่มติดต่อบ่อยขึ้น|The cash helps briefly. The organiser keeps calling.'],{weight:()=>4})
-adult('vote2','civic','หลังเลือกตั้ง|After the election','มีคนมาขอให้ชวนเพื่อนเข้ากลุ่มผลประโยชน์|You are asked to recruit friends into a patronage network.',
+adult('vote2','civic','หลังเลือกตั้ง|After the election','คนที่ฝากซองโทรมาอีกครั้ง อยากได้รายชื่อเพื่อนบ้านที่พร้อมไปงานเลี้ยงขอบคุณ เขาบอกว่าคนในกลุ่มจะได้รู้ข่าวรับงานก่อนคนอื่น|The envelope giver wants neighbours’ names for a dinner. People on the list will hear about paid work first.',
  ['หยุดเกี่ยวข้อง|Walk away',{ties:-6,joy:4},'คุณเสียผู้สนับสนุนแต่ไม่มีข้อผูกพันต่อ|You lose the contact and end the obligation.'],
  ['ชวนคนรู้จัก|Invite contacts',{ties:7,trust:-15},'คนในกลุ่มให้สิทธิพิเศษ แต่เพื่อนบางคนเลิกไว้ใจ|You get perks, but friends lose trust.'],follow('vote'))
-adult('road','civic','งบซ่อมถนน|Where did the road budget go?','ถนนเพิ่งซ่อมกลับพังอีกครั้ง ชุมชนจะประชุมเรื่องงบประมาณ|The newly repaired road has failed. Residents are meeting about the budget.',
- ['ขอดูรายการใช้เงิน|Ask to see the costs',{trust:8,finance:1,hp:-3},'ตัวเลขช่วยให้ชุมชนตั้งคำถามได้ตรงจุด|The figures help residents ask precise questions.'],
+adult('road','civic','งบซ่อมถนน|Where did the road budget go?','ถนนหน้าตลาดเพิ่งปูใหม่ไม่ถึงเดือน ฝนแรกก็ยุบจนรถส่งของเข้าไม่ได้ ที่ประชุมชุมชนต้องเลือกระหว่างตามดูงบก่อสร้างกับระดมคนเปิดทางขายของพรุ่งนี้|The market road caves in a month after resurfacing. Traders need deliveries tomorrow. The meeting needs people to inspect the budget or clear a temporary route.',
+ ['ขอดูรายการใช้เงิน|Ask to see the costs',{trust:8,finance:1,hp:-3,next:'roadMinutes'},'ตัวเลขช่วยให้ชุมชนตั้งคำถามได้ตรงจุด|The figures help residents ask precise questions.'],
  ['ช่วยทำทางชั่วคราว|Build a temporary path',{hp:-6,ties:10},'คนเดินผ่านได้ปลอดภัยขึ้น แต่เรื่องงบยังค้างอยู่|People can cross safely. The budget question remains.'],{weight:()=>4})
-adult('tender','office','ใบตรวจรับ|Signing off','อุปกรณ์ที่ส่งมาไม่ครบ ผู้รับเหมาขอให้เซ็นรับก่อนแล้วจะแบ่งค่าตอบแทน|A supplier offers a fee for approving a short delivery.',
+adult('tender','office','ใบตรวจรับ|Signing off','ใบส่งของลงไว้ 30 ชุด แต่คุณนับได้ 24 ชุด ผู้รับเหมาบอกว่าถ้ารอของครบจะเบิกเงินไม่ทันสิ้นเดือน เขาเสนอให้ 6,000 บาทถ้าคุณเซ็นวันนี้|The slip lists 30 kits. You count 24. A contractor facing a month-end deadline offers ฿6,000 for a signature today.',
  ['รายงานของที่ขาด|Report the shortage',{trust:10,ties:-4},'ของส่งครบในรอบถัดมา ผู้รับเหมาไม่อยากร่วมงานด้วย|The missing goods arrive. The supplier distances itself.'],
  ['เซ็นรับไปก่อน|Sign anyway',{cash:6000,trust:-15,flag:'audit'},'เงินเข้าบัญชี แต่ชื่อคุณอยู่บนใบตรวจรับ|You get paid. Your name stays on the approval.'],{when:working,weight:()=>4})
-card('audit',18,110,'office','การตรวจสอบย้อนหลัง|An audit','ฝ่ายตรวจสอบพบว่าสินค้าขาดในวันที่คุณลงชื่อ|Auditors trace a shortage to your approval.',
+card('audit',18,110,'office','การตรวจสอบย้อนหลัง|An audit','ฝ่ายตรวจสอบเอารูปวันส่งของมาเทียบกับลายเซ็นคุณ ของหกชุดยังตามไม่ได้ หัวหน้าขอให้คุณรับผิดคนเดียว ถ้าเปิดสอบทั้งทีมคุณจะถูกพักงานก่อน|The audit photos show six missing kits under your signature. The supervisor wants you to take responsibility alone. A team inquiry means suspension.',
  ['รับผิดและชดใช้|Take responsibility',{cash:-7000,trust:5,joy:-6},'คุณเสียเงินคืนมากกว่าที่ได้รับ|You repay more than you earned.'],
  ['ขอให้สอบสวนทั้งทีม|Request a full inquiry',{pay:0,job:'',joy:-9,trust:-6},'คุณถูกพักงานระหว่างการตรวจสอบและต้องหางานใหม่|You are suspended during the inquiry and need new work.'],follow('audit'))
-adult('gray','city','เงินผ่านบัญชี|Money through your account','คนรู้จักเสนอค่าตอบแทนสูงเพื่อใช้บัญชีของคุณรับเงินที่ไม่ทราบที่มา|An acquaintance wants to route unexplained payments through your account for a fee.',
+adult('gray','city','เงินผ่านบัญชี|Money through your account','เพื่อนเก่าส่งข้อความมาขอยืมบัญชีรับเงิน อ้างว่าบัญชีร้านมีปัญหา ให้ค่าตอบแทน 5,000 บาท ชื่อคนที่จะโอนมาไม่ตรงกับชื่อร้านที่เล่าให้ฟัง|An old friend offers ฿5,000 to receive a payment while a shop account is unavailable. The sender’s name does not match the shop.',
  ['ไม่ให้ใช้บัญชี|Refuse access',{finance:1,trust:6},'คุณตรวจพบว่าชื่อธุรกิจไม่ตรงกับผู้ติดต่อ|The business name does not match the caller.'],
  ['รับข้อเสนอ|Accept the offer',{cash:5000,trust:-12,flag:'frozen'},'คุณได้ค่าตอบแทน แต่ผู้เสียหายเริ่มร้องเรียน|You receive a fee. Complaints start coming in.'],{weight:()=>4})
-card('frozen',18,110,'home','บัญชีถูกระงับ|Account suspended','บัญชีที่รับโอนเงินถูกระงับ คุณต้องหยุดงานไปชี้แจง|Your account is frozen. You miss work to answer questions.',
+card('frozen',18,110,'home','บัญชีถูกระงับ|Account suspended','เงินในบัญชีที่เพื่อนขอใช้ถูกระงับ ผู้เสียหายติดต่อมาแล้วแต่เพื่อนอ่านไลน์ไม่ตอบ คุณต้องหาหลักฐานไปชี้แจงและหาเงินคืนส่วนที่รับไว้|The account is frozen and a victim has contacted you. Your friend has stopped replying. You need records and money to return what you took.',
  ['ขอความช่วยเหลือ|Seek assistance',{cash:-6500,joy:-10,finance:1},'คุณเสียทั้งเวลา ค่าเดินทาง และต้องคืนเงิน|You lose time, travel expenses and the original fee.'],
  ['รวบรวมข้อมูลเอง|Gather the records yourself',{cash:-5000,hp:-15,joy:-12},'คุณคืนเงินและใช้เวลาหลายวันรวบรวมเอกสาร|You return the money and spend days finding records.'],follow('frozen'))
-adult('busroutes','civic','รถเมล์เที่ยวสุดท้าย|The last bus','เทศบาลเปิดรับฟังความเห็นเรื่องยกเลิกรถเมล์รอบค่ำ|The council is considering cutting evening buses.',
+adult('busroutes','civic','รถเมล์เที่ยวสุดท้าย|The last bus','เทศบาลจะตัดรถรอบสี่ทุ่มเพราะผู้โดยสารน้อย คนเลิกกะต้องเสียค่าวินเพิ่ม เวทีรับฟังจัดบ่ายวันธรรมดา แบบฟอร์มออนไลน์ปิดคืนนี้|The council may cut the 10 pm bus. Shift workers would need motorcycle taxis. The hearing is on a weekday afternoon and online comments close tonight.',
  ['ไปพูดในที่ประชุม|Speak at the hearing',{ties:8,hp:-3,trust:5},'คนทำงานกะดึกได้ร่วมเสนอเวลาเดินรถ|Night workers get a say in the timetable.'],
  ['ส่งความคิดเห็นออนไลน์|Send feedback online',{joy:2,trust:3},'ข้อเสนอของคุณถูกรวมในรายงาน|Your feedback makes it into the report.'])
-adult('housing','home','โอกาสตั้งตัว|A head start','ครอบครัวเสนอให้ใช้ห้องว่างแทนการเช่าบ้าน|Your family offers a spare room so you can avoid rent.',
- ['ย้ายกลับบ้าน|Move home',{savings:9000,joy:-3},'คุณออมได้เร็วขึ้นด้วยพื้นที่ของครอบครัว|Family property lets you save more quickly.'],
+adult('housing','home','ห้องว่างเหนือร้าน|A room above the shop','บ้านมีห้องว่างเหนือร้านที่ปล่อยให้คุณอยู่ฟรีได้ ประหยัดค่าเช่า 9,000 บาท แต่ต้องช่วยเปิดร้านทุกเช้า ลูกพี่ลูกน้องที่เพิ่งได้งานใกล้ ๆ ก็ขอห้องนี้เหมือนกัน|A room above the family shop would save ฿9,000 in rent in exchange for opening up daily. A cousin with a new job nearby needs it too.',
+ ['ย้ายกลับบ้าน|Move home',{savings:9000,joy:-3,flag:'familyRoom'},'คุณออมได้เร็วขึ้นด้วยพื้นที่ของครอบครัว|Family property lets you save more quickly.'],
  ['ปล่อยให้ญาติใช้|Let relatives stay',{ties:10,joy:4},'ญาติมีที่พักใกล้ที่ทำงาน|Relatives get a place near work.'],{when:s=>rich(s)&&!s.property,weight:()=>5})
-adult('flood','home','น้ำท่วมชุมชน|Flooded streets','ฝนตกต่อเนื่อง น้ำเข้าบ้านก่อนออกไปทำงาน|Rising water reaches your home before work.',
+adult('flood','home','น้ำท่วมชุมชน|Flooded streets','น้ำในคลองเริ่มล้นเข้าบ้าน คิวรถขนของเหลือเที่ยวเดียวราคา 2,500 บาท ถ้ารอเพื่อนบ้านกลับมาช่วยต้องทยอยยกของขึ้นที่สูงเองก่อน|Canal water is entering the house. The last truck costs ฿2,500. If you wait for neighbours you must start carrying things upstairs alone.',
  ['จ้างรถขนของ|Hire a truck',{cash:-2500,hp:-2},'คุณย้ายของทัน แต่เสียเงินก้อนหนึ่ง|You save your belongings at a cost.'],
  ['ขอแรงเพื่อนบ้าน|Call neighbours',s=>({ties:6,hp:s.ties>=35?-5:-13}), 'ความสัมพันธ์ในชุมชนช่วยแบ่งแรงขนของ|People you know help carry the load.'],{weight:s=>low(s)?3:1})
-adult('clinic','clinic','คิวตรวจยาว|A long queue','วันนัดตรวจสุขภาพตรงกับกะที่มีรายได้พิเศษ|A clinic appointment clashes with a paid shift.',
+adult('clinic','clinic','คิวตรวจยาว|A long queue','คุณรอคิวตรวจมาหลายสัปดาห์ พอถึงวันนัดร้านกลับขาดคน ให้ค่ากะพิเศษ 1,500 บาท ถ้าพลาดคิวนี้ยังไม่รู้ว่าจะได้นัดใหม่เมื่อไร|After weeks of waiting your appointment clashes with a ฿1,500 emergency shift. The next clinic opening is unknown.',
  ['ไปตามนัด|Keep the appointment',{hp:12,joy:2},'คุณมีเวลาพักฟื้นเต็มวัน|You have the day to recover.'],
  ['เลื่อนนัด|Postpone it',{hp:-8,cash:1500,flag:'sick'},'คุณได้ค่าแรง แต่อาการยังไม่ดีขึ้น|You earn the wage, but still feel unwell.'])
-any('sick2','clinic','อาการกลับมา|Symptoms return','อาการที่เลื่อนตรวจไว้รบกวนชีวิตประจำวัน|The symptoms you put off are disrupting daily life.',
+any('sick2','clinic','อาการกลับมา|Symptoms return','หลังเลื่อนนัดไปทำงาน อาการเดิมทำให้คุณนอนไม่หลับอีกแล้ว ถ้าไปเองวันนี้ต้องเสียค่าเดินทาง 700 บาท ถ้าขอให้คนที่บ้านพาไปเขาต้องลางาน|After taking the shift, the symptoms return at night. Travel costs ฿700 alone. A relative could take you but would lose a working day.',
  ['หยุดไปรักษา|Take time for care',{cash:-700,hp:9},'การดูแลตัวเองช่วยให้กลับมามีแรง|You recover some strength.'],
  ['ขอคนช่วยดูแล|Ask for help',{ties:-3,hp:6,joy:4},'คนใกล้ตัวช่วยแบ่งเบาภาระ|Someone close takes on some of the strain.'],follow('sick'))
-adult('roadwork','city','ถนนลื่น|Wet roads','ใกล้หมดเวลาส่งงาน ฝนทำให้ทางลงสะพานลื่น|Your delivery is due. The bridge is slick with rain.',
+adult('roadwork','city','ถนนลื่น|Wet roads','คุณรับส่งของเที่ยวสุดท้ายก่อนฝนลง ลูกค้าบอกว่าจะยกเลิกถ้าส่งช้า ทางลงสะพานมีน้ำขัง ถ้าจอดรอคุณต้องเสียค่าน้ำมันเที่ยวนี้เอง 150 บาท|Rain starts on your final delivery. The customer may cancel. The bridge exit is flooded, and waiting leaves you with ฿150 in fuel costs.',
  ['รอฝนซา|Wait it out',{cash:-150,trust:-2},'คุณส่งงานช้าแต่เดินทางปลอดภัย|Your delivery is late, but you arrive safely.'],
  ['เร่งทำเวลา|Rush to finish',{cash:600,hp:-5,risk:.025},'การรีบขับรถทำให้เสี่ยงอุบัติเหตุ|Rushing on a wet road put you at risk.'])
-any('scam','home','สายด่วนปลอม|A fake hotline','ผู้โทรอ้างว่าเงินในบัญชีไม่ปลอดภัยและขอให้โอนเงิน|A caller insists your savings are unsafe and asks for a transfer.',
+any('scam','home','สายจากธนาคารหรือเปล่า|Is it really the bank?','คนโทรมาบอกชื่อคุณถูก อ้างว่ามีคนเปิดบัญชีด้วยข้อมูลของคุณ เขาขอให้ย้ายเงิน 2,000 บาทไปตรวจสอบ ระหว่างคุยมีข้อความหน้าตาเหมือนของธนาคารเข้ามาพอดี|A caller knows your name and says someone opened an account in it. They ask you to move ฿2,000 for checks. A bank-like message arrives during the call.',
  ['ติดต่อธนาคารเอง|Call the bank directly',{finance:1,trust:4},'ธนาคารยืนยันว่าเป็นการแอบอ้าง|The bank confirms it is a scam.'],
  ['โอนตามคำบอก|Send the money',{cash:-2000,joy:-9},'ผู้โทรตัดสาย เงินที่โอนหายไป|The line goes dead. Your money is gone.'],{when:s=>s.age>=18&&s.cash>=2000,weight:()=>3})
-any('invest','home','ผลตอบแทนเกินจริง|Too good to be true','เพื่อนชวนลงทุนโดยรับประกันกำไรเท่าตัวทุกเดือน|A friend promises to double your money every month.',
+any('invest','home','ยอดถอนในกลุ่มเพื่อน|A friend’s payout','เพื่อนสมัยเรียนส่งรูปยอดถอนกำไรมาให้ดู เขาชวนลงเงิน 3,000 บาท บอกว่าเดือนหน้าจะได้เงินคืนสองเท่า แต่พอถามว่ารายได้มาจากไหนกลับชวนเข้ากลุ่มแทน|A classmate shows a payout and promises to double ฿3,000 in a month. Questions about income get a group invitation instead.',
  ['ตรวจข้อมูลก่อน|Check the claims',{finance:1,ties:-2},'คุณไม่พบข้อมูลยืนยันแหล่งรายได้|There is no verifiable source of returns.'],
  ['ลองลงทุน|Try it',{cash:-3000,joy:-7,ties:-4},'เมื่อขอถอน กลุ่มปิดตัวและเพื่อนขาดการติดต่อ|The group closes when you ask to withdraw.'],{when:s=>s.cash>=3000&&s.age>=18})
-any('gossip','town','ข่าวในกลุ่มชุมชน|Neighbourhood rumours','มีภาพกล่าวหาคนแถวบ้านแต่ไม่มีแหล่งที่มา|A message accuses a neighbour without giving a source.',
+any('gossip','town','ข่าวในกลุ่มชุมชน|Neighbourhood rumours','ในไลน์ชุมชนมีภาพคนข้างบ้านถือกล่องพัสดุ พร้อมข้อความว่าของหน้าบ้านหายบ่อย ภาพไม่เห็นวันที่ คนส่งขอให้ช่วยกระจายก่อนเจ้าตัวกลับมา|A neighbourhood chat shows a neighbour carrying a parcel and alleges theft. The photo has no date. Someone wants it shared before the neighbour returns.',
  ['ถามเจ้าตัวก่อน|Ask them privately',{trust:6,ties:3},'ภาพเก่าถูกนำมาใช้ผิดบริบท|The photo was taken out of context.'],
  ['แชร์ให้คนระวัง|Forward a warning',{trust:-10,joy:-4},'ข้อมูลผิดแพร่ต่อก่อนคุณจะแก้ไขทัน|The false accusation spreads before you can correct it.'])
-any('rest','park','วันว่าง|A day off','อากาศดี เหลือเวลาว่างก่อนมื้อเย็น|You have a free afternoon before dinner.',
+any('rest','park','วันว่าง|A day off','สวนข้างคลองเปิดทางเดินใหม่ เพื่อนเก่าที่กลับมาเยี่ยมบ้านแวะมาได้แค่เย็นนี้ ถ้าไปนั่งคุยที่ร้านน้ำจะพลาดเวลาเดินออกกำลังกายก่อนสวนปิด|A new canal path closes at dusk. An old friend is in town only tonight. There is time for a walk or a catch-up at a drinks stall.',
  ['เดินรอบสวน|Walk in the park',{hp:9,joy:4},'ได้ขยับร่างกายและพักสายตา|The walk refreshes you.'],
  ['พบเพื่อนเก่า|Meet a friend',{ties:8,joy:7},'คุณได้คุยกับคนที่ห่างหายกันไป|You reconnect with an old friend.'],{repeat:true,weight:s=>s.hp<45?6:1})
-any('sleep','home','คืนที่เงียบสงบ|A quiet night','คืนนี้ไม่มีงานค้าง คุณมีเวลาให้ตัวเอง|There is no work left tonight.',
+any('sleep','home','คืนที่เงียบสงบ|A quiet night','คุณนอนไม่เต็มอิ่มมาหลายคืน คืนนี้กลุ่มอาชีพในชุมชนเปิดสอนตัดต่อคลิปขายของฟรีถึงสี่ทุ่ม ไม่มีวิดีโอย้อนหลัง พรุ่งนี้ต้องตื่นเช้า|You are short of sleep. A free sales video class runs until ten with no recording, and tomorrow starts early.',
  ['เข้านอนเร็ว|Sleep early',{hp:10,joy:3},'ตื่นมาแล้วสดชื่นกว่าเมื่อวาน|You wake up refreshed.'],
  ['เรียนออนไลน์|Take an online class',{skill:1,hp:-3},'ได้ทักษะเพิ่มแต่พักผ่อนน้อยลง|You gain a skill at the cost of sleep.'],{repeat:true})
-any('health','clinic','เริ่มล้มป่วย|Feeling unwell','ช่วงนี้ร่างกายอ่อนเพลีย ต้องจัดเวลาพัก|You feel run down and need to set aside time.',
+any('health','clinic','เริ่มล้มป่วย|Feeling unwell','สองคืนแล้วที่ปวดตัวจนตื่นกลางดึก ร้านข้าวแกงแถวบ้านขอคนไปช่วยแพ็กข้าวกล่องพรุ่งนี้เช้า ได้ 600 บาท แต่ต้องยืนติดกันหลายชั่วโมง|Aches have kept you awake for two nights. A food stall offers ฿600 for several hours on your feet packing meals tomorrow.',
  ['หยุดพัก|Take a break',{hp:6,joy:3},'ความเหนื่อยค่อย ๆ ลดลง|The fatigue begins to lift.'],
  ['ฝืนทำงานต่อ|Keep going',{hp:-14,cash:600},'มีเงินเหลือเพิ่มแต่ร่างกายทรุดลง|You save money but your health suffers.'],{repeat:true,when:s=>s.age>=18,weight:s=>s.age>55?3:1})
-any('budget','home','เงินสำรอง|Rainy-day fund','คุณมีเงินเหลือพอแบ่งไว้รับมือเหตุฉุกเฉิน|You can set some cash aside for emergencies.',
+any('budget','home','เงินสำรอง|Rainy-day fund','หลังจ่ายบิลยังพอแยกเงินได้ 1,000 บาท บัญชีออมอยู่คนละธนาคารกับที่ใช้จ่ายประจำ ถ้าเก็บเป็นเงินสดก็หยิบใช้ได้ทันทีเวลาที่บ้านขอให้ช่วยซื้อของ|There is ฿1,000 left after bills. Your savings account is separate. Cash would be easier to reach when family asks you to run errands.',
  ['ออม 1,000 บาท|Save ฿1,000',{cash:-1000,savings:1000,finance:1},'เงินสดลดลงเท่ากับยอดออมที่เพิ่ม ฐานะสุทธิเท่าเดิม|Moving cash into savings does not change net worth.'],
  ['เก็บเป็นเงินสด|Keep cash handy',{joy:2},'ยังมีเงินในมือพร้อมใช้|Your cash stays available.'],{repeat:true,when:s=>s.cash>=1000})
-any('aid','town','ครัวกลางชุมชน|Community kitchen','ชุมชนต้องการอาสาช่วยเตรียมอาหาร|Volunteers are needed at the community kitchen.',
+any('aid','town','ครัวกลางชุมชน|Community kitchen','วัดเปิดครัวกลางช่วงน้ำหลาก คนหุงข้าวไม่พอและยอดบริจาคเมื่อคืนยังไม่ลงสมุด ตลาดจะส่งของรอบใหม่ก่อนเที่ยง คุณพอช่วยได้แค่ด้านเดียว|A temple flood kitchen is short of cooks and last night’s donations are unrecorded. Supplies arrive at noon. You have time for one job.',
  ['ช่วยทำอาหาร|Cook',{ties:8,hp:-3,side:1},'คนในชุมชนเริ่มรู้จักคุณ|People in the neighbourhood get to know you.'],
  ['ช่วยทำบัญชี|Keep the books',{finance:1,trust:5},'รายจ่ายของครัวตรวจสอบได้ง่ายขึ้น|The kitchen budget is easier to check.'],{repeat:true})
 
-const family=(id,min,max,scene,when,...rest)=>card(id,min,max,scene,...rest,{family:true,when})
-family('date',18,55,'park',s=>s.relationship===0,'คนที่คุยถูกคอ|A good connection','คนที่คุณชอบชวนไปเดินเล่นหลังเลิกงาน|Someone you like asks you out for a walk.',
- ['ลองคบกัน|Start dating',{relationship:1,joy:10,ties:4},'ความสัมพันธ์ครั้งใหม่เริ่มขึ้น|A new relationship begins.'],
+const family=(id,min,max,scene,when,...rest)=>card(id,min,max,scene,...rest,{family:true,key:['date','marry','child'].includes(id),when})
+family('date',18,55,'park',s=>s.relationship===0,'คนที่คุยถูกคอ|A good connection','คนที่คุณคุยด้วยมาหลายเดือนชวนไปงานวัดกับครอบครัวเขา เขาอยากแนะนำคุณในฐานะแฟน ถ้าคุณยังไม่พร้อมเขาขอให้บอกก่อนถึงบ้าน|Someone you have been seeing wants to introduce you as a partner at the temple fair. They ask you to decide before you meet the family.',
+ ['ลองคบกัน|Start dating',{relationship:1,joy:10,ties:4,next:'joint'},'ความสัมพันธ์ครั้งใหม่เริ่มขึ้น|A new relationship begins.'],
  ['เป็นเพื่อนกัน|Stay friends',{ties:7,joy:3},'คุณทั้งคู่ยังนัดทำกิจกรรมด้วยกันได้|You stay in touch as friends.'])
-family('marry',20,65,'town',s=>s.relationship===1,'อนาคตร่วมกัน|A future together','คุณกับคนรักเริ่มวางแผนใช้ชีวิตคู่|You and your partner discuss your future.',
- ['แต่งงานแบบเรียบง่าย|Have a small wedding',{relationship:2,cash:-3500,joy:12,ties:6},'คุณตกลงแบ่งค่าใช้จ่ายกัน|You agree to share household expenses.'],
+family('marry',20,65,'town',s=>s.relationship===1,'อนาคตร่วมกัน|A future together','ผู้ใหญ่สองบ้านเริ่มถามเรื่องแต่งงาน คุณกับคนรักกันเงินไว้แค่ 3,500 บาทสำหรับเลี้ยงคนในครอบครัว ถ้าเลื่อนงานไปก่อนเงินก้อนนี้ใช้ตั้งตัวได้|Both families are asking about marriage. You have ฿3,500 for a small meal. Waiting keeps that money available to set up home.',
+ ['แต่งงานแบบเรียบง่าย|Have a small wedding',{relationship:2,cash:-3500,joy:12,ties:6,next:'wedding'},'คุณตกลงแบ่งค่าใช้จ่ายกัน|You agree to share household expenses.'],
  ['คบกันต่อ|Keep dating',{joy:5,finance:1},'คุณทั้งคู่เลือกเก็บเงินก่อน|You both choose to save up first.'])
-family('child',22,56,'home',s=>s.relationship>=1,'การมีลูก|Raising a child','คุณกับคนรักคุยกันเรื่องการเพิ่มสมาชิกในครอบครัว|You and your partner consider raising a child.',
- ['วางแผนมีลูก|Raise a child',{children:1,joy:12,hp:-6,cash:-3000},'ครอบครัวมีสมาชิกใหม่ ค่าครองชีพวัยทำงานเพิ่ม 1,400 บาทต่องวด|Your family grows. Work-period costs rise by ฿1,400 per round.'],
+family('child',22,56,'home',s=>s.relationship>=1,'การมีลูก|Raising a child','คนรักอยากมีลูกและมีญาติอาสาช่วยดูแลได้ช่วงแรก ต้องกันเงินซื้อของ 3,000 บาท และค่าใช้จ่ายตอนทำงานจะเพิ่มงวดละ 1,400 บาท คุณพร้อมปรับแผนที่วางไว้ด้วยกันไหม|Your partner wants a child. Relatives offer help for the first few months. Supplies cost ฿3,000 and working expenses rise ฿1,400 per period. Are you ready?',
+ ['วางแผนมีลูก|Raise a child',{children:1,next:'childcare',joy:12,hp:-6,cash:-3000},'ครอบครัวมีสมาชิกใหม่ ค่าครองชีพวัยทำงานเพิ่ม 1,400 บาทต่องวด|Your family grows. Work-period costs rise by ฿1,400 per round.'],
  ['ใช้ชีวิตสองคน|Remain a couple',{joy:6,hp:3},'คุณทั้งคู่มีเวลาให้กันมากขึ้น|You have more time together.'])
-family('schoolfee',27,75,'school',s=>s.children>0&&s.age-s.history.find(h=>h.event==='child').age>=6,'ค่าเรียนลูก|School costs','ลูกสนใจเรียนดนตรี ค่าอุปกรณ์ 2,500 บาท|Your child needs ฿2,500 of music equipment.',
+family('schoolfee',27,75,'school',s=>s.children>0&&s.history.some(h=>h.event==='child'&&s.age-h.age>=6&&s.age-h.age<18),'ค่าเรียนลูก|School costs',s=>(s.flags.awayChild?'ลูกที่เคยอยู่กับญาติย้ายกลับมาเรียนใกล้คุณแล้ว ':'')+'ลูกได้เข้าวงดนตรีโรงเรียน เครื่องส่วนกลางยืมได้เฉพาะวันที่มีผู้ปกครองช่วยดูแลห้องซ้อม ถ้าซื้อเองราคา 2,500 บาท ลูกจะซ้อมที่บ้านได้ทุกวัน|'+(s.flags.awayChild?'Your child moved back from relatives to study nearby. ':'')+'Your child joins the school band. Loan equipment requires a parent to help at rehearsals. Buying an instrument for ฿2,500 allows practice at home.',
  ['ซื้ออุปกรณ์|Buy the equipment',{cash:-2500,joy:8},'ลูกได้ฝึกหลังเลิกเรียน|Your child gets to practise after school.'],
  ['ยืมจากชมรม|Borrow from a club',{ties:7,hp:-3},'คุณช่วยงานชมรมแลกกับเวลาใช้เครื่องดนตรี|You volunteer in exchange for access.'])
-family('care',25,70,'clinic',()=>true,'วันนัดของคนที่บ้าน|Family appointment','คนในครอบครัวต้องการคนพาไปโรงพยาบาล|A relative needs help getting to hospital.',
+family('care',25,70,'clinic',()=>true,'วันนัดของคนที่บ้าน|Family appointment','คนที่บ้านมีนัดตรวจแต่เช้า รถประจำทางไม่ผ่านโรงพยาบาล ญาติคนอื่นติดงานกันหมด ถ้าไปเองต้องกันเวลาไว้ทั้งวัน หรือจะลองหารถที่รับส่งคนป่วยในละแวกบ้าน|A family appointment starts early. No bus serves the hospital and other relatives are at work. Go along for the day or arrange a local ride?',
  ['พาไปเอง|Go with them',{hp:-5,joy:7,ties:6},'คุณได้ใช้เวลาด้วยกันระหว่างรอตรวจ|You spend time together in the waiting room.'],
  ['จัดรถให้|Arrange a ride',s=>({cash:s.ties>=35?-300:-1400,hp:3}),'ถ้าสายสัมพันธ์ถึง 35 จะได้คนรู้จักช่วยลดค่าเดินทาง|At 35 connections a neighbour helps cut the cost.'])
-family('friction',25,80,'home',s=>s.relationship>0,'รายจ่ายที่เห็นต่าง|Money disagreement','คุณกับคนรักตกลงกันไม่ได้ว่าจะใช้เงินส่วนกลางอย่างไร|You disagree about the household budget.',
+family('friction',25,80,'home',s=>s.relationship>0,'รายจ่ายที่เห็นต่าง|Money disagreement','คู่ของคุณหยิบเงินกองกลางไปช่วยทางบ้านโดยไม่ได้คุยกันก่อน เขาบอกว่าเรื่องด่วนและเดือนหน้าจะคืน คุณอยากจัดการเงินก้อนต่อไปอย่างไร|Your partner dipped into shared money for a family emergency without asking and promises to repay it next month. How will you handle the next deposit?',
  ['เปิดบัญชีคุยกัน|Review it together',{finance:1,joy:5},'งบที่เห็นร่วมกันช่วยลดความกังวล|A shared budget eases the tension.'],
  ['แยกเงินกันใช้|Keep money separate',{joy:-4,hp:3},'คุณลดภาระการจัดการแต่ยังมีเรื่องค้างใจ|Less paperwork, but some tension remains.'])
-card('mentor',55,110,'school','ความรู้ที่ส่งต่อ|Passing it on','โรงเรียนใกล้บ้านขอคนมาเล่าประสบการณ์อาชีพ|A school wants speakers with work experience.',
+card('mentor',55,110,'school','ความรู้ที่ส่งต่อ|Passing it on','ครูแนะแนวขอให้เล่าทั้งค่าแรงแรกเข้าและสิ่งที่นายจ้างไม่เขียนในประกาศ เด็กอยากถามสด แต่โรงเรียนอยู่ไกล จะส่งเป็นเอกสารให้ครูใช้ต่อก็ได้|A teacher wants starting wages and details that job ads leave out. Students prefer live questions, but the campus is far. A written guide would travel more easily.',
  ['อาสาไปสอน|Volunteer to teach',{joy:7,ties:8,hp:-3},'ความรู้ของคุณเป็นประโยชน์กับนักเรียน|Students learn from your experience.'],
  ['เขียนคู่มือสั้น ๆ|Write a short guide',{trust:6,joy:4},'คู่มือถูกนำไปใช้ได้หลายห้องเรียน|Several classes use your guide.'])
-card('pension',60,110,'home','เงินหลังเกษียณ|Retirement budget','รายได้ประจำหยุดลง คุณกำลังทบทวนค่าใช้จ่าย|Your salary has stopped. It’s time to review costs.',
+card('pension',60,110,'home','เงินหลังเกษียณ|Retirement budget','เงินงวดนี้ต้องเผื่อทั้งค่าน้ำค่าไฟและค่ารถไปหาหมอ เพื่อนเก่าชวนช่วยจัดของส่งร้านสองเช้า ค่าแรงขึ้นอยู่กับประสบการณ์ที่เคยรับงานเสริม|This budget has to cover utilities and a clinic trip. A friend offers two mornings packing orders. Pay depends on side work experience.',
  ['ทำบัญชีรายเดือน|Plan a budget',{finance:1,joy:3},'คุณเห็นค่าใช้จ่ายที่ลดได้|You identify expenses to cut.'],
  ['รับงานเบา ๆ|Take light work',s=>({cash:800+s.side*300,hp:-4}),'ประสบการณ์ช่วยให้มีรายได้เล็กน้อย|Your experience earns a little extra.'],{weight:()=>5})
-card('elder',60,110,'park','ชมรมใกล้บ้าน|Local club','มีชมรมออกกำลังกายกับกลุ่มหัตถกรรมเปิดใหม่|Two clubs are opening near home.',
+card('elder',60,110,'park','ชมรมใกล้บ้าน|Local club','ชมรมที่ศาลาชุมชนใช้ห้องเดียวกันสองกลุ่ม เวลาเช้าชนกัน กลุ่มเดินออกกำลังนัดทุกวัน ส่วนกลุ่มทำตะกร้ารับออร์เดอร์จากตลาดนัดแล้ว|Two groups meet at the same time. One walks daily while the other makes baskets for market orders.',
  ['ร่วมออกกำลังกาย|Join the fitness group',{hp:10,ties:4},'การเคลื่อนไหวสม่ำเสมอช่วยให้มีแรง|A regular routine lifts your energy.'],
  ['ลองทำงานฝีมือ|Try crafts',{joy:6,cash:500,side:1},'คุณได้ขายชิ้นงานเล็ก ๆ ในตลาด|You sell a piece at the market.'],{repeat:true})
-card('access',55,110,'civic','ทางเท้าที่ขาดหาย|An inaccessible path','ทางเท้าหน้าตลาดมีขั้นสูง ผู้ใช้รถเข็นผ่านยาก|A steep kerb blocks wheelchair users near the market.',
+card('access',55,110,'civic','ทางเท้าที่ขาดหาย|An inaccessible path','ทางเท้าหน้าตลาดเพิ่งทำเสร็จแต่รถเข็นลงไม่ได้ เทศบาลกำลังรับเรื่องทำงบรอบหน้า ระหว่างนี้คนไปตลาดต้องอ้อมออกถนน ผู้ค้าชวนเปิดทางผ่านหลังร้าน|New market paving has no wheelchair ramp. Next year’s budget is open for requests. Traders could open a route through the backs of their shops today.',
  ['เสนองบทำทางลาด|Propose a ramp',{trust:8,ties:5},'ชุมชนรับข้อเสนอเข้าสู่วาระประชุม|The community adds it to the agenda.'],
  ['ช่วยจัดทางเลี่ยง|Mark a detour',{ties:6,hp:-4},'คนผ่านได้สะดวกขึ้นในระหว่างรอ|The route is easier to use in the meantime.'])
-card('bones',60,110,'clinic','ข้อเข่าเริ่มล้า|Aching knees','เริ่มเดินขึ้นบันไดได้ลำบาก|Stairs are becoming difficult.',
+card('bones',60,110,'clinic','ข้อเข่าเริ่มล้า|Aching knees','ห้องนอนอยู่ชั้นบนแต่คุณเริ่มขึ้นบันไดไม่ไหว คนที่บ้านเสนอให้กั้นห้องเล็กด้านล่าง 1,200 บาท อีกทางคือจ่ายค่าเดินทางไปฝึกกับผู้ดูแล 800 บาท|Your bedroom is upstairs and the stairs are getting harder. A downstairs partition costs ฿1,200. Travelling for supervised sessions costs ฿800.',
  ['ฝึกกับผู้ดูแล|Book a session',{cash:-800,hp:8},'มีคนช่วยดูแลตามกำลัง|Support makes daily tasks easier.'],
  ['ปรับบ้านให้อยู่ชั้นเดียว|Rearrange your home',{cash:-1200,joy:5,hp:5},'ไม่ต้องเดินขึ้นลงหลายครั้งต่อวัน|You avoid repeated trips up the stairs.'])
-card('memory',65,110,'home','กล่องรูปเก่า|A box of photographs','คุณเจอรูปคนที่ไม่ได้ติดต่อกันมานาน|A photograph reminds you of someone from years ago.',
+card('memory',65,110,'home','กล่องรูปเก่า|A box of photographs','ตอนเก็บบ้านเจอรูปถ่ายงานรุ่น ด้านหลังมีเบอร์เพื่อนที่เคยผิดใจกันเรื่องเงินมานาน คุณจะลองติดต่อกลับหรือเก็บภาพไว้กับรูปครอบครัว|An old reunion photo has the number of a friend you fell out with over money. Try calling or file the picture with the family photos?',
  ['โทรหาเพื่อน|Call a friend',{ties:6,joy:8},'คุณได้นัดพบกันอีกครั้ง|You arrange to meet again.'],
  ['จัดอัลบั้ม|Make an album',{joy:5,hp:3},'คุณได้ใช้ช่วงบ่ายอย่างสงบ|You enjoy a quiet afternoon.'])
 
-card('library',6,16,'school','ห้องสมุดปิดเร็ว|Early closing','โรงเรียนขาดคนดูแลห้องสมุดหลังเลิกเรียน|The school has no librarian after class.',
+card('library',6,16,'school','ห้องสมุดปิดเร็ว|Early closing','ครูที่คุมห้องสมุดต้องไปสอนแทน ช่วงเย็นห้องจะปิดเร็วขึ้นหนึ่งชั่วโมง เว้นแต่มีนักเรียนจัดเวรช่วยก่อนรถกลับ คุณยังต้องหาข้อมูลทำรายงานกลุ่ม|A librarian is covering another class. The library closes an hour early unless students take turns helping. Your group still needs research time.',
  ['ยืมหนังสือกลับบ้าน|Borrow books',{skill:1},'คุณได้ฝึกอ่านเองที่บ้าน|You practise reading at home.'],
  ['ช่วยจัดเวรกับเพื่อน|Organise a rota',{ties:8,trust:4,hp:-3},'ห้องสมุดเปิดต่อได้อีกชั่วโมง|The library stays open for another hour.'])
-card('travelgrant',12,21,'city','รอบชิงต่างจังหวัด|An away final','ทีมของคุณเข้ารอบชิง แต่โรงเรียนออกค่าเดินทางให้ได้เพียงครึ่งเดียว|Your team made the final. The school covers only half the fare.',
+card('travelgrant',12,17,'city','รอบชิงต่างจังหวัด|An away final','ทีมโรงเรียนได้ไปแข่งโครงงานต่างจังหวัด แต่รถรับส่งขาดอีกคนละ 900 บาท ร้านค้าใกล้โรงเรียนพร้อมช่วยถ้าทีมรับปากไปออกบูธให้วันงานประจำปี|Your team is going to a provincial project contest. Transport is ฿900 short per person. A shop will sponsor you for help at its annual fair booth.',
  ['ออกส่วนต่างเอง|Pay the difference',{cash:-900,skill:2},'คุณได้ลงสนามจริงและลองใช้สิ่งที่ฝึกมา|You put your training to work at the final.'],
- ['ขอผู้สนับสนุนในชุมชน|Ask local sponsors',{ties:8,hp:-4,flag:'sponsor'},'ร้านค้าในย่านนั้นช่วยค่าเดินทางและขอให้ทีมกลับมาช่วยงาน|Local shops fund the trip and ask for help later.'],{when:s=>s.cash>=900||s.age>=18})
-card('sponsor',13,30,'shop','กลับไปขอบคุณ|Giving back','ร้านที่ช่วยค่าเดินทางมีพื้นที่ว่างในงานประจำปีให้ทีมของคุณ|Your sponsor offers your team a booth at the annual fair.',
+ ['ขอผู้สนับสนุนในชุมชน|Ask local sponsors',{ties:8,hp:-4,flag:'sponsor'},'ร้านค้าในย่านนั้นช่วยค่าเดินทางและขอให้ทีมกลับมาช่วยงาน|Local shops fund the trip and ask for help later.'])
+card('sponsor',12,17,'shop','กลับไปขอบคุณ|Giving back','ถึงวันออกบูธตามที่รับปากกับร้านที่ช่วยค่ารถ รุ่นน้องอยากลองทำโครงงาน ส่วนร้านอยากให้แบ่งเวลาขายชิ้นงาน พื้นที่โต๊ะมีพอทำได้อย่างเดียว|It is time to repay the travel sponsor. Younger students want a workshop. The shop wants sales. The table only fits one activity.',
  ['สอนรุ่นน้อง|Coach younger students',{trust:7,skill:1},'รุ่นน้องได้ฝึกโดยไม่มีค่าเรียน|Younger students get a free workshop.'],
  ['จำหน่ายผลงาน|Sell your work',{cash:650,side:1},'คุณได้ลูกค้ากลุ่มแรกจากงานนี้|You find your first customers.'],follow('sponsor'))
-adult('intern','office','ฝึกงานไม่มีค่าตอบแทน|An unpaid internship','ที่ฝึกงานมีชื่อเสียงอยู่ไกลบ้าน ค่าเดินทางทั้งงวด 3,500 บาท|A prestigious internship costs ฿3,500 in travel and pays nothing.',
+adult('intern','office','ฝึกงานไม่มีค่าตอบแทน|An unpaid internship','สตูดิโอในเมืองให้ตามทีมออกกองหนึ่งเดือนแต่ไม่จ่ายเบี้ยเลี้ยง ค่ารถรวม 3,500 บาท ร้านถ่ายเอกสารใกล้บ้านให้ 2,400 บาทสำหรับช่วยจัดหน้าเอกสารช่วงเดียวกัน|A studio offers an unpaid month on set with ฿3,500 in fares. A copy shop nearby pays ฿2,400 for page layout during the same month.',
  ['รับโอกาสฝึกงาน|Take the placement',{cash:-3500,skill:2,ties:8},'คุณได้ผลงานและคนอ้างอิง แต่ต้องรับภาระค่าเดินทางเอง|You gain a portfolio and a reference at your own expense.'],
  ['รับงานใกล้บ้าน|Work nearby',{cash:2400,side:1},'คุณมีรายได้ทันทีและได้ประสบการณ์จากหน้างาน|You earn money and learn on the job.'],{when:s=>!s.job&&s.age<32,weight:()=>5})
-adult('permit','civic','คิวใบอนุญาต|The permit queue','คิวขอใช้พื้นที่ขายของยาวหลายสัปดาห์ มีคนอ้างว่าจ่ายเพิ่มแล้วจะได้คิวเร็ว|A permit takes weeks. Someone offers faster approval for a fee.',
+adult('permit','civic','คิวใบอนุญาต|The permit queue','คุณจ่ายมัดจำของที่จะขายในงานประจำปีแล้ว แต่คิวขอพื้นที่ยังอีกหลายสัปดาห์ คนที่อ้างว่ารู้จักฝ่ายจัดงานเสนอคิวพิเศษ 1,800 บาท ส่วนแผงสำรองคิด 600 บาท|You paid for stock but are weeks away from a fair stall. A supposed insider offers a priority slot for ฿1,800. A backup space costs ฿600.',
  ['รอตามคิว|Wait your turn',{cash:-600,trust:7},'ระหว่างรอ คุณจ่ายค่าเช่าที่สำรองและได้ใบอนุญาตตามคิว|You rent a temporary stall until your permit arrives.'],
  ['จ่ายให้คนกลาง|Pay the intermediary',{cash:-1800,joy:-7,flag:'fakepermit'},'คุณได้กระดาษรับรองที่ไม่มีเลขคำขอ|The slip you receive has no application number.'],{when:s=>s.side>0||s.job==='own',weight:()=>3})
-card('fakepermit',18,110,'civic','เลขคำขอที่หายไป|Missing application','สำนักงานตรวจไม่พบรายการที่คนกลางอ้างว่ายื่นให้|The office has no record of the application.',
+card('fakepermit',18,110,'civic','เลขคำขอที่หายไป|Missing application','วันจับสลากล็อกขายของ เจ้าหน้าที่หาเลขใบจองของคุณไม่เจอ มีคนถือกระดาษแบบเดียวกันอีกสี่คน ถ้ารวมกลุ่มร้องเรียนวันนี้จะไม่ทันรอบยื่นใหม่|At the stall draw your booking number is missing. Four others have the same slip. Filing a joint complaint means missing today’s new applications.',
  ['ยื่นใหม่ด้วยตัวเอง|Reapply in person',{hp:-5,finance:1},'คุณเสียเวลาอีกหนึ่งวัน แต่มีเลขติดตามคำขอแล้ว|You lose another day but get a tracking number.'],
  ['รวมผู้เสียหายร้องเรียน|File a joint complaint',{ties:8,trust:5,joy:-3},'ผู้ค้าอีกหลายคนแจ้งปัญหาเดียวกัน เรื่องเข้าสู่การตรวจสอบ|Other vendors report the same problem. An inquiry begins.'],follow('fakepermit'))
-adult('paygap','office','งานเท่ากัน ค่าแรงต่างกัน|Same work, different pay','คุณพบว่าพนักงานสัญญาจ้างที่ทำงานแบบเดียวกันได้รับค่าจ้างน้อยกว่า|Contract staff earn less for the same work.',
+adult('paygap','office','งานเท่ากัน ค่าแรงต่างกัน|Same work, different pay','พนักงานสัญญาจ้างที่สอนงานคุณได้ค่ากะน้อยกว่าคนประจำ เขาอยากให้คุณช่วยถามแต่ขออย่าเอ่ยชื่อ เพราะสัญญากำลังจะหมดเดือนหน้า|The contractor who trained you earns a lower shift rate. They want help without being named because their contract is up next month.',
  ['เสนอเกณฑ์ค่าแรงที่ชัดเจน|Ask for pay bands',{trust:9,ties:5,hp:-5},'ฝ่ายบุคคลเริ่มทบทวนเกณฑ์ร่วมกับพนักงาน|HR starts reviewing pay bands with staff.'],
  ['ช่วยเพื่อนเตรียมย้ายงาน|Help a colleague apply',{skill:1,ties:6},'เพื่อนมีทางเลือกเพิ่ม แต่ช่องว่างรายได้ในทีมยังอยู่|Your colleague has another option. The pay gap remains.'],{when:working})
-adult('supplier','shop','คำสั่งซื้อก้อนใหญ่|A large order','มีลูกค้าสั่งของเกินกำลังผลิตในหนึ่งสัปดาห์|A customer orders more than you can make in a week.',
+adult('supplier','shop','คำสั่งซื้อก้อนใหญ่|A large order','ลูกค้าสั่งของไปออกงานภายในเจ็ดวัน ถ้าแบ่งให้ร้านข้าง ๆ กำไรคุณเหลือ 4,500 บาท ถ้าทำเองได้ 7,900 บาท แต่ต้องทำหลังปิดร้านเกือบทุกคืน|An event order is due in a week. Sharing production leaves ฿4,500 profit. Working alone brings ฿7,900 and late nights.',
  ['แบ่งงานให้ร้านข้าง ๆ|Share the order',{cash:4500,ties:9},'กำไรแบ่งกันสองร้าน แต่ส่งของทันกำหนด|Two shops share the profit and deliver on time.'],
  ['ทำเองทั้งหมด|Handle it yourself',{cash:7900,hp:-13,joy:-5},'ยอดขายสูงขึ้นแลกกับหลายคืนที่แทบไม่ได้นอน|Sales climb after several sleepless nights.'],{when:s=>s.job==='own',weight:()=>9})
-any('heat','city','คลื่นความร้อน|A heatwave','อากาศร้อนจัด ศูนย์พักในชุมชนเปิดถึงช่วงเย็น|The neighbourhood cooling centre is open until evening.',
+any('heat','city','คลื่นความร้อน|A heatwave','ห้องรับแดดบ่ายจนอยู่ไม่ไหว ศูนย์พักของเทศบาลเปิดถึงหกโมงเย็น ถ้าซื้อม่านกันแดดกับพัดลมมือสองจากเพื่อนบ้านต้องจ่าย 600 บาท|Afternoon sun fills your room. A cooling centre is open until six. A neighbour offers curtains and a used fan for ฿600.',
  ['ไปพักที่ศูนย์|Use the centre',{hp:7,ties:4},'คุณได้พักในที่เย็นและรู้จักคนในละแวกบ้าน|You cool down and meet neighbours.'],
  ['ปรับที่พักให้เย็นลง|Cool your home',{cash:-600,hp:9,joy:4},'คุณพักผ่อนได้ดีขึ้น แต่มีค่าใช้จ่ายเพิ่ม|You sleep better at an extra cost.'],{when:s=>s.age>=18,weight:s=>s.hp<35?4:1})
-any('consent','home','รูปที่ถูกตัดต่อ|An altered image','ก่อนวันเลือกตั้ง มีภาพนักการเมืองถูกส่งต่อพร้อมข้อความรุนแรง|An inflammatory image of a candidate circulates before an election.',
+any('consent','home','รูปในกลุ่มครอบครัว|A family chat photo','ญาติส่งรูปผู้สมัครขึ้นเวทีพร้อมข้อความกล่าวหาก่อนวันเลือกตั้ง ภาพถูกตัดจนไม่เห็นป้ายงาน คนในกลุ่มครอบครัวแบ่งเป็นสองฝ่ายและรอคุณตอบ|A relative shares an accusation against a candidate. The photo crops out the event banner. Your family chat has split and wants you to weigh in.',
  ['ตามหาภาพต้นฉบับ|Find the original',{trust:8,hp:-3},'คุณพบภาพเต็มที่ให้บริบทต่างไปจากข้อความที่แชร์|The uncropped photo tells a different story.'],
  ['ถามผู้จัดเวทีในพื้นที่|Ask the local organiser',{ties:5,joy:-2},'ผู้จัดชี้แจงเหตุการณ์ในงาน แต่การโต้เถียงยังดำเนินต่อ|The organiser clarifies what happened. The argument continues.'],{when:s=>s.age>=18})
-card('clinicbus',50,110,'clinic','รถรับส่งผู้ป่วย|A hospital shuttle','โรงพยาบาลเปิดจุดรับส่งใหม่ แต่เวลารถไม่ตรงกับนัดของคุณ|The new hospital shuttle runs at the wrong time for your appointment.',
+card('clinicbus',50,110,'clinic','รถรับส่งผู้ป่วย|A hospital shuttle','รถรับส่งโรงพยาบาลมาถึงหลังเวลานัดครึ่งชั่วโมง จะเปลี่ยนนัดต้องรอรอบใหม่ หรือแชร์ค่ารถกับคนในชุมชนเพื่อรักษาคิวเดิม|The hospital shuttle arrives thirty minutes after your appointment. Wait for a new slot or share a ride to keep the current one?',
  ['เลื่อนเวลาให้ตรงรถ|Change the appointment',{hp:6,finance:1},'คุณไปถึงตามนัดใหม่และประหยัดค่าเดินทาง|The new time works and saves you the fare.'],
  ['นัดเพื่อนร่วมทาง|Share a ride',s=>({cash:s.ties>=40?-100:-450,hp:7,ties:4}),'คนรู้จักในเส้นทางเดียวกันช่วยแบ่งค่าใช้จ่าย|Neighbours on the same route help split the fare.'])
-card('pensionhelp',60,110,'civic','บริการผ่านแอป|An online-only service','การลงทะเบียนรับความช่วยเหลือต้องใช้แอปที่คุณไม่เคยใช้|A community benefit requires an unfamiliar app.',
+card('pensionhelp',60,110,'civic','บริการผ่านแอป|An online-only service','โครงการช่วยค่าครองชีพในชุมชนเปิดลงทะเบียนผ่านมือถือถึงวันศุกร์ คุณไม่เคยใช้แอปนี้ จุดบริการมีคิวยาว ส่วนกลุ่มผู้สูงอายุนัดสอนกันวันสุดท้ายพอดี|Local assistance applications close on Friday. The help desk has a long queue. A seniors group teaches the app on the final day.',
  ['ไปที่จุดช่วยเหลือ|Visit the help desk',{cash:1000,hp:-4},'คุณรอเกือบทั้งวันก่อนลงทะเบียนสำเร็จ|You complete registration after a long wait.'],
  ['เรียนกับกลุ่มในชุมชน|Learn with neighbours',{cash:1000,skill:1,ties:4},'คุณลงทะเบียนสำเร็จและช่วยคนอื่นทำตามได้|You register successfully and help others do the same.'])
 
-card('purchase',25,54,'home','บ้านหลังแรก|A first home','บ้านชุมชนราคา 100,000 บาท ดาวน์ 20,000 บาท ที่เหลือเป็นหนี้ในระบบ ดอกเบี้ย 1% ต่องวดชำระ|A community home costs ฿100,000. Put down ฿20,000 and borrow the rest at 1% per payment round.',
+card('purchase',25,54,'home','บ้านหลังแรก|A first home','บ้านแถวเก่าในโครงการชุมชนราคา 100,000 บาท ต้องดาวน์ 20,000 บาท ที่เหลือผ่อนกับโครงการ ดอกเบี้ยในเกม 1% ต่องวดชำระ หลังคาเริ่มเก่าและเจ้าของใหม่ต้องซ่อมเอง|An old community row house costs ฿100,000 with ฿20,000 down and simulated interest of 1% per payment round. The ageing roof is the buyer’s responsibility.',
  ['ผ่อนบ้าน|Buy the home',{cash:-20000,debt:80000,property:100000,joy:8},'คุณมีบ้านแล้ว ค่าครองชีพขณะทำงานลดลงงวดละ 1,500 บาท ต้องผ่อนหนี้และดูแลบ้านเอง|You now own a home. Working expenses fall by ฿1,500 per round. Repayments and repairs are up to you.'],
- ['เช่าต่อ เก็บเงินไว้|Keep renting',{finance:1,joy:3},'คุณเก็บเงินก้อนไว้และย้ายที่อยู่ได้สะดวก|You keep your cash and the freedom to move.'],{when:s=>s.cash>=20000&&s.pay>=15000&&!s.property,weight:()=>10})
-card('maintenance',27,95,'home','หลังคารั่ว|A leaking roof','ฝนตกหนักจนน้ำซึมลงผนัง ช่างเสนอราคาซ่อม 4,000 บาท|Rain is seeping into the walls. A roofer quotes ฿4,000.',
+ ['เช่าต่อ เก็บเงินไว้|Keep renting',{finance:1,joy:3},'คุณเก็บเงินก้อนไว้และย้ายที่อยู่ได้สะดวก|You keep your cash and the freedom to move.'],{when:s=>s.cash>=20000&&s.pay>=15000&&!s.property,key:true,weight:()=>10})
+card('maintenance',27,95,'home','หลังคารั่ว|A leaking roof','ฝนสาดเข้าห้องนอนอีกแล้ว ช่างขอเปลี่ยนแผ่นหลังคาทั้งแนว 4,000 บาท ถ้าอุดเฉพาะรอยรั่ววันนี้จ่าย 500 บาท แต่ผนังที่ชื้นจะยังไม่ได้ซ่อม|Rain reaches the bedroom again. Replacing the roof section costs ฿4,000. A ฿500 patch leaves the damp wall untreated.',
  ['ซ่อมทั้งจุด|Fix the leak',{cash:-4000,joy:5},'ฝนเข้าบ้านไม่ได้อีก มูลค่าบ้านยังเท่าเดิม|Your home stays dry and retains its value.'],
- ['อุดรอยรั่วชั่วคราว|Patch it for now',{cash:-500,property:-6000,hp:-3},'ประหยัดเงินวันนี้ แต่ผนังที่เสียหายทำให้ราคาประเมินบ้านลดลง|You spend less now. Wall damage lowers the value of your home.'],{when:s=>!!s.property,weight:()=>6})
-card('downsizing',60,95,'home', 'ย้ายบ้านหลังเกษียณ|Moving after retirement','มีคนเสนอซื้อบ้านตามราคาประเมิน หากขายแล้วหนี้ที่ยังผ่อนอยู่จะไม่หายไป|A buyer offers the assessed value of your home. Selling will not erase outstanding loans.',
+ ['อุดรอยรั่วชั่วคราว|Patch it for now',{cash:-500,property:-6000,hp:-3},'ประหยัดเงินวันนี้ แต่ผนังที่เสียหายทำให้ราคาประเมินบ้านลดลง|You spend less now. Wall damage lowers the value of your home.'],{when:s=>!!s.property,key:true,weight:()=>6})
+card('downsizing',60,95,'home', 'ย้ายบ้านหลังเกษียณ|Moving after retirement','คนข้างบ้านเสนอซื้อบ้านตามราคาประเมินเพื่อขยายร้าน ถ้าย้ายไปอยู่กับญาติจะมีคนช่วยดูแลแต่ต้องแบ่งห้องกัน และยอดผ่อนที่เหลือยังต้องชำระต่อ|A neighbour offers the assessed value to expand a shop. Moving in with relatives means help and a shared room. Selling does not cancel any remaining debt.',
  ['ขายแล้วย้ายไปอยู่ใกล้ครอบครัว|Sell and move closer to family',s=>({cash:s.property,property:-s.property,ties:6}), 'คุณเปลี่ยนบ้านเป็นเงินสด ทรัพย์สินสุทธิเท่าเดิมก่อนคิดงบประจำงวด|You turn your home into cash. The sale itself leaves net worth unchanged.'],
  ['อยู่บ้านเดิม|Stay in your home',{joy:7,hp:3},'คุณยังอยู่ใกล้เพื่อนบ้านและเก็บบ้านไว้เป็นทรัพย์สิน|You keep your home and stay near familiar neighbours.'],{when:s=>!!s.property,weight:()=>6})
-card('renthelp',20,56,'civic','ห้องเช่าราคาประหยัด|Affordable housing','ชุมชนเปิดรับสมัครห้องเช่าราคาประหยัด แต่ต้องไปยื่นเอกสารในวันทำงาน|An affordable housing scheme requires an in-person application on a workday.',
+card('renthelp',20,56,'civic','ห้องเช่าราคาประหยัด|Affordable housing','ห้องเช่าของชุมชนเปิดรับเอกสารเฉพาะเช้าวันทำงาน ต้องยืนรอคิวด้วยตัวเอง อีกทางคือหารห้องกับเพื่อนที่ทำงานคนละกะ คุณจะเลือกแบบไหน|A subsidised rental accepts in-person applications on weekday mornings. A friend on a different shift also offers to split a room. Which will you try?',
  ['ลางานไปยื่นเอง|Take time off to apply',{hp:-4,savings:3000},'คุณได้ห้องในโครงการและเก็บส่วนต่างค่าเช่าไว้เป็นเงินออม|You get a room and put the rent difference into savings.'],
- ['แชร์ค่าเช่ากับเพื่อน|Share rent with a friend',{ties:6,savings:1600,joy:-2},'คุณแบ่งค่าใช้จ่ายกันได้ แต่มีพื้นที่ส่วนตัวน้อยลง|Rent is easier to manage, though you have less privacy.'],{when:s=>!s.property&&s.cash<20000,weight:()=>5})
+ ['แชร์ค่าเช่ากับเพื่อน|Share rent with a friend',{ties:6,savings:1600,joy:-2},'คุณแบ่งค่าใช้จ่ายกันได้ แต่มีพื้นที่ส่วนตัวน้อยลง|Rent is easier to manage, though you have less privacy.'],{when:s=>!s.property&&!s.flags.familyRoom&&s.cash<20000,weight:()=>5})

@@ -187,3 +187,8 @@ article>b{color:var(--sea)}article p{margin:.35rem 0}
 }
 @media(max-width:360px){nav{gap:4px}.square{width:37px}.tool{padding:5px 8px}}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
+.idea{color:var(--sea);margin-top:1rem;font-size:1rem;min-height:40px}
+dialog:has(#answer){width:min(94vw,660px)}
+dialog textarea{font:inherit;color:var(--ink);background:white;display:block;width:100%;margin:.4rem 0;padding:.65rem;border:2px solid var(--ink);border-radius:10px;resize:vertical}
+dialog #error{color:var(--red)}
+.dialog small,.event>small{display:block;margin-top:.8rem}

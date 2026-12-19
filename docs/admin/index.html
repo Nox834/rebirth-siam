@@ -10,15 +10,16 @@
 body{display:grid;place-items:center;padding:1rem;min-height:100svh}
 form.paper{position:relative;width:min(100%,490px)}label,input{display:block;width:100%}
 input{font:inherit;padding:10px;border:2px solid var(--ink);border-radius:8px;margin:6px 0 18px}
-button{width:100%}output{display:block;margin-top:1rem}a{color:var(--sea)}
+button{width:100%;margin-bottom:14px}output{display:block;margin-top:1rem}a{color:var(--sea)}
 </style>
 <body>
 <div id="scenery" class="town"></div>
 <form class="paper">
 <div class="eyebrow">Re:Birth Siam</div><h2>รายงานผู้พัฒนา</h2>
-<p>ดูเฉพาะรอบที่ผู้เล่นยินยอมแบ่งปันข้อมูล ชื่อในเกมอาจซ้ำกันได้</p>
+<p>เลือกดาวน์โหลดไฟล์ Excel แยกกัน ข้อมูลผู้เล่นมาจากรอบที่ยินยอมแบ่งปัน ส่วนข้อเสนอมีเพียงคำถามและคำตอบ</p>
 <label>รหัสผู้พัฒนา<input type="password" required autocomplete="off" maxlength="80"></label>
-<button class="gold">ดาวน์โหลด Excel</button>
+<button class="gold" value="report">ข้อมูลผู้เล่น (.xlsx)</button>
+<button class="teal" value="ideas">คำตอบเพิ่มเติม (.xlsx)</button>
 <output role="status"></output>
 <a href="../">กลับไปหน้าเกม</a>
 </form>

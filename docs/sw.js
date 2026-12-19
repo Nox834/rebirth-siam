@@ -1,6 +1,6 @@
 // Only the game's public assets belong in this cache. Never cache reports or POSTs.
-const version='siam-play-v2.0.1'
-const paths=['./','index.html','manifest.webmanifest','style.css','app.js','rules.js','events.js',
+const version='siam-play-v3.0.0'
+const paths=['./','index.html','manifest.webmanifest','style.css','app.js','rules.js','events.js','paths.js',
   'audio.js','portrait.js','records.js','art/lotus.svg','art/icon-192.png','art/icon-512.png',
   'art/thai.ttf','art/town.webp','art/places.webp','art/city.webp']
 const files=new Set(paths.map(path=>new URL(path,self.registration.scope).href))

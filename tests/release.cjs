@@ -13,7 +13,7 @@ const url=process.argv[2]||pathToFileURL(path.resolve('docs/index.html')).href
   p.setDefaultTimeout(12000)
   const click=k=>p.locator('[data-do="'+k+'"]').last().click()
   await p.goto(url)
-  assert.equal(await p.evaluate(()=>events.length),76)
+  assert.equal(await p.evaluate(()=>events.length+Object.keys(paths).length),109)
   await click('random');await click('next');await click('choose:0')
   await click('home')
   const first=await p.evaluate(()=>localStorage.getItem('siam.run'))

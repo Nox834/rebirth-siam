@@ -62,6 +62,8 @@ function changes(data){
 }
 function ageLabel(age){return age===0?t('แรกเกิด|Newborn'):t('อายุ |Age ')+age+t(' ปี|')}
 function occupation(){
+  if(s.flags.further&&!s.flags.graduate)return t(vocational(s)?'นักศึกษา ปวส.|Diploma student':'นักศึกษามหาวิทยาลัย|University student')
+  if(s.age>=15&&s.age<18&&vocational(s))return t('นักเรียน ปวช.|Vocational student')
   if(s.retired)return t('เกษียณ|Retired')
   return s.job?t(jobs[s.job][0]):s.age<6?t('วัยเด็ก|Childhood'):s.age<18?t('นักเรียน|Student'):t('กำลังหางาน|Looking for work')
 }
@@ -119,8 +121,8 @@ function birth(){
     small(t(genders[p.gender]))+'</div><div class="fields">'+
     row(t('ฐานะครอบครัว|Family means'),t(groups[p.tier][0]))+row(t('เงินตั้งต้น|Starting cash'),money(s.cash))+
     row(t('รูปลักษณ์|Appearance'),t(looks[p.look]))+row(t('นิสัย|Traits'),p.traits.map(k=>t(traits[k][0])).join(', '))+
-    '<p>'+t('นี่คือจุดเริ่มต้นของชีวิตคุณ เหตุการณ์ต่อไปจะขึ้นกับโอกาสและการตัดสินใจของคุณ|This is where your life begins. Your circumstances and choices shape what follows.')+'</p></div></div>'+
-    '<div class="actions">'+button('stats','ดูสถานะ|View stats','','book')+button('next','เข้าสู่วัยเด็ก|Begin childhood','gold','resume')+'</div></section>'
+    '<p>'+t('ช่วงแรกคุณตัดสินใจแทนครอบครัว เงินและหนี้เป็นของที่บ้าน เมื่อโตขึ้นคุณจะรับช่วงดูแลเงินก้อนนี้เอง|Choose on behalf of your family at first. Household money and debts become yours to manage as you grow up.')+'</p></div></div>'+
+    '<div class="actions">'+button('stats','ดูสถานะ|View stats','','book')+button('next','เริ่มตัดสินใจ|First decision','gold','resume')+'</div></section>'
 }
 const scenes={school:'โรงเรียน|School',town:'ริมคลอง|Canalside',shop:'ย่านการค้า|Market',home:'ที่บ้าน|Home',clinic:'โรงพยาบาล|Hospital',office:'ที่ทำงาน|Work',civic:'ชุมชน|Community',park:'สวนสาธารณะ|Park',city:'ในเมือง|City'}
 function situation(){
@@ -136,32 +138,43 @@ function situation(){
     note=small(t('หากกู้ ดอกเบี้ยงวดแรก |First interest payment ')+money(Math.round(c.options.find(o=>o[1].loan>0)[1].loan*.05)))
   }
   const buttons=c.options.map(([title,d],i)=>{
-    const costs=d.cash<0?-(budget(s).available+d.cash):0
-    const warning=costs>s.savings?small(t('เงินไม่พอ จะกู้ส่วนขาด |Shortfall loan ')+money(costs-s.savings)):costs>0?small(t('ใช้เงินออม |From savings ')+money(costs)):''
+    const costs=d.cash<0?-((c.linked?s.cash:budget(s).available)+d.cash):0
+    const warning=costs>s.savings?small(t(s.age<18?'ที่บ้านต้องยืมนอกระบบ |Family borrows ':'เงินไม่พอ จะกู้ส่วนขาด |Shortfall loan ')+money(costs-s.savings)):costs>0?small(t('ใช้เงินออม |From savings ')+money(costs)):''
     const payoff=d.repay!==undefined?small(t('เหลือหนี้ |Debt left ')+money(c.amounts[2]-d.repay)):''
-    const effects='pay' in d?{...d,pay:d.pay-s.pay}:d
-    return '<button class="choice" data-do="choose:'+i+'"><b>'+t(i?'ข|B':'ก|A')+'</b><div>'+t(title)+changes(effects)+payoff+warning+'</div></button>'
+    const price=d.cash<0?small(t('จ่าย |Cost ')+money(-d.cash)):''
+    return '<button class="choice" data-do="choose:'+i+'"><b>'+t(i?'ข|B':'ก|A')+'</b><div>'+t(title)+price+payoff+warning+'</div></button>'
   }).join('')
-  return badge(t(scenes[c.scene]))+'<h2>'+t(c.title)+'</h2><p>'+t(c.text)+'</p>'+note+'<div class="options">'+buttons+'</div>'
+  const feedback=!acceptsIdea(c)?'':c.suggested?small(t('เลือก ก หรือ ข เพื่อไปต่อ|Choose A or B to continue.')):
+    button('idea','ฉันมีทางเลือกอื่น|I have another idea','link idea','create')
+  return badge(t(scenes[c.scene]))+'<h2>'+t(c.title)+'</h2><p>'+t(c.text)+'</p>'+note+'<div class="options">'+buttons+'</div>'+feedback
 }
 function result(){
   const h=s.history.at(-1)
   const detail=h.lines.map(([k,n])=>row(t(k),signed(n))).join('')
   return badge(t('ผลจากการเลือก|Outcome'))+'<h2>'+t(h.choice)+'</h2><p>'+t(h.reason)+'</p>'+
     changes(h.diff)+'<div class="outcome">'+(detail?'<details><summary>'+t('ดูรายการเงิน|Cash breakdown')+'</summary>'+detail+'</details>':'')+
-    small(t('พลังกายตามวัย −|Age cost −')+h.wear+(s.joy<25?t(' และความเครียด −3| and stress −3'):''))+'</div>'+
+    (h.wear?small(t('พลังกายตามวัย −|Age cost −')+h.wear+(h.stress?t(' และความเครียด −3| and stress −3'):'')):'')+'</div>'+
     '<div class="actions">'+button('history','เส้นทางชีวิต|Life path','','history')+
     button('next',s.cause?'ดูสรุปชีวิต|See life summary':'ไปต่อ|Continue','gold','resume')+'</div>'
+}
+function education(){
+  const f=s.flags
+  const list=[f.local?'ประถมใกล้บ้าน|Local primary':f.private?'ประถมเอกชน|Private primary':f.municipal?'ประถมเทศบาล|Municipal primary':'',
+    f.district?'มัธยมขยายโอกาส|Local secondary':f.province?'โรงเรียนประจำจังหวัด|Provincial school':'',
+    f.accounting?'ปวช. บัญชี|Accounting certificate':f.electric?'ปวช. ไฟฟ้ากำลัง|Electrical certificate':f.science?'ม.ปลาย วิทย์–คณิต|Science and maths':f.language?'ม.ปลาย ศิลป์–ภาษา|Languages':'',
+    !f.further?'':f.vocational?'ปวส.|Higher diploma':f.science?'มหาวิทยาลัย เทคโนโลยีสารสนเทศ|University, IT':'มหาวิทยาลัย สื่อสารการตลาด|University, marketing communications']
+  return list.filter(Boolean).map(t).join(' · ')
 }
 function stats(end=false){
   const p=s.person, financial=['cash','savings',...(s.property?['property']:[]),'debt','loan'], values=arr=>arr.map(k=>row(t(labels[k]),fmt(k,s[k]))).join('')
   const role=end&&s.career?t(jobs[s.career][0]):occupation()
   const family=t(['โสด|Single','มีคู่|Dating','แต่งงาน|Married'][s.relationship])+(s.children?t(' มีลูก| · Parent'):'')
   return heading(ageLabel(s.age)+'　'+safe(p.name),t(end?'สรุปชีวิต|Life summary':'สถานะตัวละคร|Character status'))+
-    (end?'<p class="cause">'+t(s.cause)+' · '+s.history.length+t(' การตัดสินใจ| choices')+'</p>':'')+
+    (end?'<p class="cause">'+t(s.cause)+' · '+s.history.filter(h=>h.id!=='skipped').length+t(' การตัดสินใจ| choices')+'</p>':'')+
     '<div class="summary"><div class="preview">'+portrait(s)+'<b>'+role+'</b>'+small(t(groups[p.tier][0])+' · '+family)+'</div>'+
     '<div><h3>'+t('การเงิน|Money')+'</h3>'+values(financial)+row(t(labels.net),money(net(s)),'total')+
     (!end?row(t(labels.pay),money(s.pay)):'')+'</div><div><h3>'+t('สถานะและทักษะ|Life & skills')+'</h3>'+values([...bars,'skill','finance','side'])+'</div></div>'+
+    (education()?'<p class="traits">'+education()+'</p>':'')+
     '<p class="traits">'+[t(genders[p.gender]),t(looks[p.look]),...p.traits.map(k=>t(traits[k][0]))].join(' · ')+'</p>'+
     '<div class="actions">'+button('history','ประวัติการตัดสินใจ|Decisions','','history')+(end?button('home','กลับเมนูหลัก|Menu','gold','home'):button('close','กลับ|Back','gold'))+'</div>'
 }
@@ -177,14 +190,42 @@ function soundSettings(){
     volume('music','ดนตรี|Music')+volume('effects','เอฟเฟกต์|Effects')+
     (sound?'':small(t('ปิดเสียงอยู่ เปิดได้ที่ไอคอนลำโพง|Muted. Tap the speaker icon to enable audio.')))+'</div>'
 }
+function ideaForm(){
+  const c=s.card
+  return heading(t('เสนอทางเลือก|Another idea'),t(c.title))+'<p>'+t(c.text)+'</p>'+
+    '<label for="answer">'+t('คุณจะทำอย่างไรในสถานการณ์นี้|What would you do?')+'</label>'+
+    '<textarea autofocus id="answer" rows="4" maxlength="500" required></textarea>'+
+    small(t('ส่งเฉพาะคำถามและคำตอบให้ผู้พัฒนา กรุณาอย่าใส่ชื่อหรือข้อมูลส่วนตัว หากออฟไลน์จะเก็บในเครื่องเพื่อส่งเมื่อเชื่อมต่ออีกครั้ง|Only the question and answer go to the developer. Omit personal details. Offline replies are saved on this device for retry.'))+
+    '<p>'+t(c.key?'ข้อนี้มีผลต่อเส้นทางชีวิต หลังส่งให้เลือก ก หรือ ข อีกครั้ง|This decision sets your path. Choose A or B after sending.':'ส่งแล้วข้ามข้อนี้ ค่าสถานะ เงินและหนี้จะคงเดิม|Sending skips this question without changing stats, cash or debt.')+'</p>'+
+    '<output role="status" id="error"></output><div class="actions">'+button('close','ยกเลิก|Cancel')+button('sendIdea',c.key?'ส่งแล้วกลับไปเลือก|Send and return':'ส่งแล้วข้าม|Send and skip','gold')+'</div>'
+}
+let message=''
+async function submitIdea(){
+  const c=s.card, input=$('#answer'), answer=input.value.trim()
+  if(!answer){input.focus();$('#error').textContent=t('กรุณาพิมพ์คำตอบก่อนส่ง|Enter a response first.');return}
+  const send=$('[data-do="sendIdea"]')
+  if(send.disabled)return
+  send.disabled=true
+  const status=await records.idea(t(c.title)+' — '+t(c.text),answer)
+  if(!status){
+    send.disabled=false
+    $('#error').textContent=t('ยังส่งไม่ได้ ลองอีกครั้งหรือกลับไปเลือกข้อเดิม|Could not send. Retry or return to the question.')
+    return
+  }
+  dialog.close()
+  message=status==='sent'?'ส่งคำตอบแล้ว|Suggestion sent':'รอส่งคำตอบเมื่อเชื่อมต่อ|Saved for retry'
+  suggest(s);save();music.cue('next')
+  if(s.phase==='end')records.send(s,true)
+  draw();window.scrollTo(0,0)
+}
 function modal(id){
   const content={
-    stats:()=>stats(),history:historyView,slots:slotPicker,
+    idea:ideaForm,stats:()=>stats(),history:historyView,slots:slotPicker,
     replace:()=>heading(t('เริ่มใหม่|New life'),t('เริ่มชีวิตใหม่แทนรอบเดิมหรือไม่?|Replace your current life?'))+'<p>'+t('ความคืบหน้ารอบนี้จะถูกแทนที่|Your current save will be replaced.')+'</p><div class="actions">'+button('close','ยกเลิก|Cancel')+button('confirm','เริ่มชีวิตใหม่|Start over','gold')+'</div>',
     help:()=>heading('Re:Birth Siam',t('วิธีเล่น|How to play'))+soundSettings()+[
       'สร้างตัวละครหรือกดสุ่มเพื่อเริ่มทันที ตัวละครจะข้ามปีไปยังเหตุการณ์สำคัญ|Create a character or randomise to begin. Time skips between significant events.',
-      'เลือกหนึ่งในสองทาง แล้วอ่านผลก่อนกดไปต่อ ตัวเลขใต้ปุ่มเป็นผลโดยตรงของตัวเลือก เปิดสถานะหรือประวัติเพื่อดูผลสะสมได้|Choose one of two options. Read the outcome before continuing. Buttons show immediate effects. Open Stats or Life path for totals.',
-      'งานปรากฏเป็นเหตุการณ์ เลือกสมัครหรือรอได้ รายรับและค่าครองชีพคิดหนึ่งงวดต่อเหตุการณ์วัยทำงาน เงินไม่พอจะถอนเงินออมก่อนแล้วกู้ส่วนขาด|Jobs appear as offers. Apply or wait. One sample budget is settled per work event. A shortfall uses savings first, then informal debt.',
+      'กด ก หรือ ข แล้วอ่านผลก่อนกดไปต่อ ปุ่มแสดงค่าใช้จ่ายที่รู้ล่วงหน้า ข้อทั่วไปกด “ฉันมีทางเลือกอื่น” เพื่อส่งคำตอบแล้วข้ามได้ ข้อสำคัญต้องเลือกต่อ สมัครงานและจ่ายหนี้มีสองตัวเลือกเท่านั้น|Choose A or B and read the outcome. Known costs appear upfront. Suggest an alternative to skip ordinary questions. Key choices still require A or B. Jobs and repayments have only two choices.',
+      'งานปรากฏเป็นเหตุการณ์ เลือกสมัครหรือรอได้ รายรับและค่าครองชีพคิดงวดเดียวต่อเหตุการณ์หลัก เงินไม่พอจะถอนเงินออมก่อนแล้วกู้ส่วนขาด|Jobs appear as offers. Apply or wait. Only the main decision settles a budget. A shortfall uses savings first, then informal debt.',
       'พลังกายลดตามวัยและลดเพิ่มเมื่อความสุขต่ำกว่า 25 พักผ่อนช่วยฟื้นแรง เกมจบเมื่อพลังกายหมด เกิดอุบัติเหตุร้ายแรง หรือสิ้นอายุขัย|Health declines with age and faster below 25 happiness. Rest restores health. Life ends through ill health, a rare accident or natural causes.',
       'บันทึกอัตโนมัติในเบราว์เซอร์นี้ เลือกด้วยปุ่ม 1 หรือ 2 กด Enter หลังอ่านผล ตัวเลขทั้งหมดเป็นค่าจำลอง|Progress saves in this browser. Use 1 or 2 to choose and Enter after results. All values are simulated.'
     ].map(v=>'<p>'+t(v)+'</p>').join(''),
@@ -211,7 +252,7 @@ function draw(){
   header.innerHTML=(inRound?hud():'<div class="brand"><img alt="" src="art/lotus.svg">'+(phase==='menu'?'':'Re:Birth Siam')+'</div>')+toolbar()
   main.innerHTML=phase==='menu'?menu():phase==='create'?create():phase==='birth'?birth():phase==='end'?'<section class="paper">'+stats(true)+'</section>':
     '<div class="stage"><section class="paper event">'+(phase==='event'?situation():result())+'</section><div class="actor">'+portrait(s)+'<div>'+safe(s.person.name)+' · '+occupation()+'</div></div></div>'
-  footer.innerHTML=screen==='menu'?privacy():screen==='play'?small(saveOK?t('บันทึกอัตโนมัติในเครื่อง|Saved on this device'):t('เบราว์เซอร์ไม่อนุญาตให้บันทึก|Device storage unavailable')):''
+  footer.innerHTML=message?'<span role="status">'+t(message)+'</span>':screen==='menu'?privacy():screen==='play'?small(saveOK?t('บันทึกอัตโนมัติในเครื่อง|Saved on this device'):t('เบราว์เซอร์ไม่อนุญาตให้บันทึก|Device storage unavailable')):''
 }
 let pending
 function begin(p){
@@ -230,14 +271,18 @@ function outcomeSound(){
   if(d.pay>0||d.hp>3||d.skill>0||d.joy>5)return 'gain'
   return 'choose'
 }
+dialog.addEventListener('cancel',e=>{if($('#answer')&&$('[data-do="sendIdea"]').disabled)e.preventDefault()})
 function action(id){
+  if(dialog.open&&$('#answer')&&$('[data-do="sendIdea"]').disabled)return
+  if(id==='sendIdea')return submitIdea()
+  message=''
   const [kind,key]=id.split(':')
   const i=Number(key)
   track()
   if(id==='sound'){sound=!sound;put('sound',sound)}
   music.play(sound,mix)
   if(!['choose','next','confirm','start','random'].includes(kind))music.cue(kind)
-  if(['help','privacy','stats','history','slots'].includes(id))return modal(id)
+  if(['help','privacy','stats','history','slots','idea'].includes(id))return modal(id)
   if(dialog.open)dialog.close()
   switch(kind){
     case 'close':return
@@ -291,6 +336,7 @@ document.addEventListener('input',e=>{
     e.target.nextElementSibling.textContent=mix[volume]+'%'
     put('mix',mix);music.play(sound,mix)
   }
+  if(e.target.id==='answer')$('#error').textContent=''
   if(e.target.id==='nickname')draft.name=e.target.value
   if(e.target.id==='share'){share=e.target.checked;put('share',share)}
 })

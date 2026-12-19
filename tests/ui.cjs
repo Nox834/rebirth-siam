@@ -30,7 +30,7 @@ const url=process.argv[2]||pathToFileURL(path.resolve(__dirname,'../docs/index.h
  await click('lang')
  let n=0
  while(await p.locator('body').getAttribute('data-screen')!=='end'){
-  if(++n>46)throw Error('no ending')
+  if(++n>80)throw Error('no ending')
   await click('next')
   if(await p.locator('.choice').count()){
     if(n===7)await check('work')

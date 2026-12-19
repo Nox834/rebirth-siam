@@ -16,20 +16,30 @@ async function api(request,path,env){
   const headers={'cache-control':'no-store','vary':'Origin'}
   const send=(status,value={ok:false})=>Response.json(value,{status,headers})
   if(!['OPTIONS','POST'].includes(request.method))return send(405)
-  if(!origins.includes(origin))return send(403)
+  if(!origins.includes(origin)&&!(origin==='null'&&path==='/api/feedback'))return send(403)
   headers['access-control-allow-origin']=origin
   if(request.method==='OPTIONS'){
     headers['access-control-allow-methods']='POST'
     headers['access-control-allow-headers']='X-Developer-Key, Content-Type'
     return new Response(null,{status:204,headers})
   }
-  if(Number(request.headers.get('content-length'))>1536)return send(413)
-  if(path==='/api/report'){
+  if(Number(request.headers.get('content-length'))>(path==='/api/feedback'?6500:1536))return send(413)
+  if(path==='/api/report'||path==='/api/ideas'){
     if(!env.ADMIN_KEY||request.headers.get('x-developer-key')!==env.ADMIN_KEY)return send(401)
     const page=Number(new URL(request.url).searchParams.get('page')||0)
     if(!integer(page,0,100000))return send(400)
-    const {results}=await env.DB.prepare('SELECT name,start,finished,age,job,seconds,net,cause FROM runs ORDER BY start DESC,id LIMIT 500 OFFSET ?').bind(page*500).all()
+    const query=path==='/api/ideas'?'SELECT question,answer FROM feedback ORDER BY rowid':
+      'SELECT name,start,finished,age,job,seconds,net,cause FROM runs ORDER BY start DESC,id'
+    const {results}=await env.DB.prepare(query+' LIMIT 500 OFFSET ?').bind(page*500).all()
     return send(200,{results})
+  }
+  if(path==='/api/feedback'){
+    const {id,question,answer}=await request.json().catch(()=>null)||{}
+    const clean=(s,max)=>typeof s==='string'&&s.trim()&&s.length<=max&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/.test(s)
+    if(typeof id!=='string'||!/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id)||!clean(question,1000)||!clean(answer,500))return send(400)
+    await env.DB.prepare('INSERT INTO feedback (id,question,answer) VALUES (?,?,?) ON CONFLICT(id) DO NOTHING')
+      .bind(id,question.trim(),answer.trim()).run()
+    return send(200,{ok:true})
   }
   if(path!=='/api/runs')return send(404)
   const row=await request.json().catch(()=>null)
