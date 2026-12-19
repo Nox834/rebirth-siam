@@ -1,0 +1,138 @@
+// A year jump is narrative time. Only one representative household budget
+// is settled per decision, never multiplied by the number of years skipped.
+const groups = [
+  ['ขัดสน|Struggling', 0], ['รายได้น้อย|Low income', 1000],
+  ['ปานกลาง|Middle income', 3000], ['มีฐานะ|Comfortable', 10000], ['มั่งคั่ง|Wealthy', 30000]
+]
+const traits = {
+  prudent:['รอบคอบ|Careful',{finance:1}], outgoing:['ชอบเข้าสังคม|Outgoing',{ties:15}],
+  sunny:['มองโลกในแง่ดี|Optimistic',{joy:10}], active:['กระตือรือร้น|Energetic',{hp:10}],
+  curious:['ใฝ่รู้|Curious',{skill:1}], shy:['ขี้อาย|Shy',{ties:-10}],
+  anxious:['คิดมาก|Anxious',{joy:-10}], impulsive:['ใจร้อน|Impulsive',{joy:4,trust:-8}],
+  restless:['นอนดึก|Night owl',{hp:-10,side:1}], generous:['ใจดี|Generous',{ties:8,joy:4}]
+}
+const looks=['เรียบง่าย|Understated','ดูดี|Polished','โดดเด่น|Striking']
+const genders=['ชาย|Male','หญิง|Female','ไม่ระบุ|Unspecified']
+const labels={
+  hp:'พลังกาย|Health',joy:'ความสุข|Happiness',ties:'สายสัมพันธ์|Connections',trust:'ความน่าเชื่อถือ|Trust',
+  cash:'เงินสด|Cash',savings:'เงินออม|Savings',debt:'หนี้ในระบบ|Bank debt',loan:'หนี้นอกระบบ|Informal debt',
+  skill:'วิชาชีพ|Career skill',finance:'การเงิน|Finance',side:'งานเสริม|Side jobs',
+  pay:'รายได้ต่อเดือน|Monthly pay',net:'ทรัพย์สินสุทธิ|Net worth'
+}
+// Position, salary, minimum requirements, uniform
+const jobs={
+  helper:['ผู้ช่วยร้านค้า|Store assistant',12500,{},'shop'],
+  sales:['พนักงานขาย|Sales associate',13000,{ties:30},'shop'],
+  office:['ผู้ช่วยสำนักงาน|Office assistant',15000,{skill:1},'office'],
+  tech:['ช่างเทคนิค|Technician',17000,{skill:2},'tech'],
+  accounts:['เจ้าหน้าที่บัญชี|Accountant',18000,{skill:3,finance:1},'office'],
+  chef:['หัวหน้าครัว|Head chef',21000,{side:2,skill:2},'shop'],
+  design:['นักออกแบบ|Designer',24000,{skill:4,trust:45},'tech'],
+  lead:['ผู้จัดการทีม|Team manager',32000,{ties:50,skill:4,trust:55},'office'],
+  own:['เจ้าของกิจการ|Business owner',36000,{side:3,finance:2,ties:35},'shop']
+}
+const bars=['hp','joy','ties','trust']
+const pick=(xs,r=Math.random)=>xs[Math.floor(r()*xs.length)]
+const net=s=>s.cash+s.savings-s.debt-s.loan
+const has=(s,t)=>s.person.traits.includes(t)
+const currentAge=s=>s.age
+const eligible=(s,id)=>Object.entries(jobs[id][2]).every(([key,n])=>s[key]>=n)
+const nicknames=['ภู','อิง','ดาว','ปัน','ต้น','มุก','ฟ้า','ข้าว','มิน','แชมป์','ฝน','พลอย','ฟิล์ม','ณัฐ','นัท','เนย','เก้า','บีม','ไผ่','ออม','วิน','ดิว','แป้ง','ทะเล','ใบชา']
+function randomPerson(r=Math.random){
+  const pool=Object.keys(traits), chosen=[]
+  for(let i=0,n=1+Math.floor(r()*4);i<n;i++)chosen.push(pool.splice(Math.floor(r()*pool.length),1)[0])
+  return {name:pick(nicknames,r),gender:pick([0,1,2],r),look:pick([0,1,2],r),tier:pick([0,1,2,3,4],r),traits:chosen}
+}
+function initial(person,r=Math.random){
+  const s={person,age:0,cash:groups[person.tier][1],savings:0,debt:0,loan:0,job:'',career:'',pay:0,
+    hp:70+Math.floor(r()*21),joy:65,ties:20,trust:50,skill:0,finance:0,side:0,
+    relationship:0,children:0,retired:false,flags:{},history:[],cause:'',phase:'birth',start:Date.now()}
+  for(const t of person.traits)for(const [key,n] of Object.entries(traits[t][1]))s[key]+=n
+  return s
+}
+function offer(s,r){
+  const open=Object.keys(jobs).filter(id=>eligible(s,id)&&jobs[id][1]>s.pay)
+  if(!open.length)return
+  const job=pick(open.slice(-3),r),[name,pay,req]=jobs[job]
+  const title=name.split('|')
+  return {id:'job',job,req,scene:'office',title:'เปิดรับสมัครงาน|Job opening',
+    text:'มีตำแหน่ง'+title[0]+'ว่าง คุณมีคุณสมบัติครบ ต้องการสมัครไหม?|You qualify for a new position as '+title[1]+'. Would you like to apply?',
+    options:[
+      ['สมัครตำแหน่งนี้|Apply for the job',{job,pay},'สมัครผ่านแล้ว รายได้ใหม่จะเริ่มในงวดหน้า|Application accepted. Your new pay starts next round.'],
+      ['รอโอกาสอื่น|Wait for another offer',{joy:2},'คุณยังมีเวลาเลือกทางที่เหมาะกับตัวเอง|You have time to look for a better fit.']
+    ]}
+}
+function interest(s){return [Math.round(s.debt*.01),Math.round(s.loan*.05)]}
+function payment(s){
+  const [a,b]=interest(s), total=s.debt+s.loan+a+b
+  const max=Math.min(total,s.cash,Math.max(2000,Math.ceil(total*.5)))
+  const option=amount=>[amount?'ชำระ '+amount.toLocaleString('en-US')+' บาท|Pay ฿'+amount.toLocaleString('en-US'):'ขอเลื่อนจ่าย|Defer payment',
+    {repay:amount},amount?'ตัดหนี้นอกระบบก่อน ยอดที่เหลือจึงไปลดหนี้ในระบบ|Payment goes to informal debt first, then bank debt.':'ยอดค้างยังอยู่และอาจมีดอกเบี้ยในงวดหน้า|Your balance carries over and can accrue interest.']
+  return {id:'payment',scene:'home',title:'ถึงงวดชำระหนี้|Payment due',amounts:[a,b,total],
+    text:'ดอกเบี้ยจำลองงวดนี้ 1% สำหรับหนี้ในระบบ และ 5% สำหรับหนี้นอกระบบ คุณจะจ่ายเท่าไร?|Interest this round is 1% on bank debt and 5% on informal debt. How much will you pay?',
+    options:[max?option(max):['รับงานแลกค่าผ่อน|Take a shift to repay',{cash:1000,repay:Math.min(1000,total),hp:-6},'ใช้รายได้จากกะพิเศษชำระหนี้|You put the extra shift’s pay toward debt.'],option(max>1000?1000:0)]}
+}
+function nextEvent(s,r=Math.random){
+  const past=id=>s.history.filter(h=>h.id===id)
+  const gap=id=>s.history.length-1-s.history.findLastIndex(h=>h.id===id)
+  const adult=s.age>=18&&!s.retired
+  const pool=events.filter(e=>s.age>=e.min&&s.age<=e.max&&(!e.when||e.when(s))&&!past(e.id).length)
+  const follow=pool.find(e=>e.follow&&s.flags[e.follow])
+  if(follow)return follow
+  if(s.debt+s.loan>0&&gap('payment')>=3)return payment(s)
+  if(adult&&gap('job')>=(s.job?5:2)){
+    const job=offer(s,r)
+    if(job)return job
+  }
+  const family=pool.filter(e=>e.family)
+  if(family.length&&gap('family')>=4&&r()<.48)return pick(family,r)
+  const weighted=pool.flatMap(e=>Array(e.weight?e.weight(s):1).fill(e))
+  return pick(weighted.length?weighted:events.filter(e=>e.repeat&&gap(e.id)>1),r)
+}
+function advance(s,r=Math.random){
+  if(s.cause){s.phase='end';return}
+  const step= s.age===0 ? 6+Math.floor(r()*3) : s.age<18 ? 2+Math.floor(r()*3) : 2+Math.floor(r()*3)
+  s.age+=step
+  if(s.age>=60&&!s.retired){s.retired=true;s.job='';s.pay=0}
+  s.card=nextEvent(s,r)
+  s.phase='event'
+}
+function resolve(s,index,r=Math.random){
+  if(s.phase!=='event'||(index!==0&&index!==1))return
+  const {id,title,options,family}=s.card
+  const [choice,changes,reason]=options[index], before={...s,net:net(s)}
+  const delta=typeof changes==='function'?changes(s):changes
+  const lines=[], post=(text,n)=>{s.cash+=n;lines.push([text,n])}
+  const pay=s.pay, fee=s.job?10500+s.children*1400:s.retired?2000:0
+  if(pay)post('เงินเดือน|Pay',pay)
+  if(s.retired)post('รายรับหลังเกษียณ|Retirement income',2500)
+  if(fee)post('ค่าครองชีพ|Living costs',-fee)
+  if(delta.cash)post('จากทางเลือก|Choice',delta.cash)
+  for(const k of [...bars,'skill','finance','side','savings','debt','loan','children'])s[k]+=delta[k]||0
+  if(delta.repay!==undefined){
+    const [a,b]=interest(s)
+    s.debt+=a;s.loan+=b
+    const paid=Math.min(s.cash,s.debt+s.loan,delta.repay), informal=Math.min(s.loan,paid)
+    s.loan-=informal;s.debt-=paid-informal
+    if(paid)post('ชำระหนี้|Repayment',-paid)
+  }
+  if(s.cash<0){
+    const withdraw=Math.min(s.savings,-s.cash)
+    if(withdraw){s.savings-=withdraw;post('ถอนเงินออม|Savings used',withdraw)}
+    if(s.cash<0){s.loan-=s.cash;post('กู้ชดเชยส่วนขาด|Emergency loan',-s.cash);s.joy-=5}
+  }
+  if('job' in delta){s.job=delta.job;if(s.job)s.career=s.job}
+  if('pay' in delta)s.pay=delta.pay
+  if('relationship' in delta)s.relationship=delta.relationship
+  if(delta.flag)s.flags[delta.flag]=true
+  if(delta.clear)delete s.flags[delta.clear]
+  const wear=s.age>=75?10:s.age>=60?6:s.age>=40?3:1
+  s.hp-=wear+(s.joy<25?3:0)
+  if(delta.risk&&r()<delta.risk)s.hp=0
+  for(const k of bars)s[k]=Math.min(100,Math.max(0,s[k]))
+  if(!s.hp)s.cause=delta.risk?'อุบัติเหตุ|Accident':'สุขภาพทรุดโทรม|Declining health'
+  else if(s.age>=95||(s.age>=72&&r()<(s.age-70)*.012+(100-s.hp)*.0015))s.cause='สิ้นอายุขัย|Natural causes'
+  const diff=Object.fromEntries(Object.keys(labels).map(k=>[k,k==='net'?net(s)-before.net:s[k]-before[k]]).filter(([,v])=>v))
+  s.history.push({id:family?'family':id,event:id,age:s.age,title,choice,reason,lines,diff,net:net(s),wear})
+  s.phase='result'
+}
