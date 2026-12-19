@@ -35,7 +35,6 @@ const bars=['hp','joy','ties','trust']
 const pick=(xs,r=Math.random)=>xs[Math.floor(r()*xs.length)]
 const net=s=>s.cash+s.savings-s.debt-s.loan
 const has=(s,t)=>s.person.traits.includes(t)
-const currentAge=s=>s.age
 const eligible=(s,id)=>Object.entries(jobs[id][2]).every(([key,n])=>s[key]>=n)
 const nicknames=['ภู','อิง','ดาว','ปัน','ต้น','มุก','ฟ้า','ข้าว','มิน','แชมป์','ฝน','พลอย','ฟิล์ม','ณัฐ','นัท','เนย','เก้า','บีม','ไผ่','ออม','วิน','ดิว','แป้ง','ทะเล','ใบชา']
 function randomPerson(r=Math.random){
@@ -73,7 +72,7 @@ function payment(s){
     options:[max?option(max):['รับงานแลกค่าผ่อน|Take a shift to repay',{cash:1000,repay:Math.min(1000,total),hp:-6},'ใช้รายได้จากกะพิเศษชำระหนี้|You put the extra shift’s pay toward debt.'],option(max>1000?1000:0)]}
 }
 function nextEvent(s,r=Math.random){
-  const past=id=>s.history.filter(h=>h.id===id)
+  const past=id=>s.history.filter(h=>h.event===id)
   const gap=id=>s.history.length-1-s.history.findLastIndex(h=>h.id===id)
   const adult=s.age>=18&&!s.retired
   const pool=events.filter(e=>s.age>=e.min&&s.age<=e.max&&(!e.when||e.when(s))&&!past(e.id).length)
@@ -87,21 +86,22 @@ function nextEvent(s,r=Math.random){
   const family=pool.filter(e=>e.family)
   if(family.length&&gap('family')>=4&&r()<.48)return pick(family,r)
   const weighted=pool.flatMap(e=>Array(e.weight?e.weight(s):1).fill(e))
-  return pick(weighted.length?weighted:events.filter(e=>e.repeat&&gap(e.id)>1),r)
+  return pick(weighted.length?weighted:events.filter(e=>e.repeat&&gap(e.id)>1&&s.age>=e.min&&s.age<=e.max&&(!e.when||e.when(s))),r)
 }
 function advance(s,r=Math.random){
   if(s.cause){s.phase='end';return}
-  const step= s.age===0 ? 6+Math.floor(r()*3) : s.age<18 ? 2+Math.floor(r()*3) : 2+Math.floor(r()*3)
+  const step=s.age===0 ? 6+Math.floor(r()*3) : 2+Math.floor(r()*3)
   s.age+=step
   if(s.age>=60&&!s.retired){s.retired=true;s.job='';s.pay=0}
-  s.card=nextEvent(s,r)
+  const {weight,when,...card}=nextEvent(s,r)
+  s.card={...card,options:card.options.map(([name,d,why])=>[name,typeof d==='function'?d(s):d,why])}
   s.phase='event'
 }
 function resolve(s,index,r=Math.random){
   if(s.phase!=='event'||(index!==0&&index!==1))return
   const {id,title,options,family}=s.card
   const [choice,changes,reason]=options[index], before={...s,net:net(s)}
-  const delta=typeof changes==='function'?changes(s):changes
+  const delta=changes
   const lines=[], post=(text,n)=>{s.cash+=n;lines.push([text,n])}
   const pay=s.pay, fee=s.job?10500+s.children*1400:s.retired?2000:0
   if(pay)post('เงินเดือน|Pay',pay)
